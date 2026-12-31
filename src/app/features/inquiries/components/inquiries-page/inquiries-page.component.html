@@ -1,0 +1,156 @@
+<app-page-header
+  eyebrow="Pipeline"
+  title="Client Inquiries"
+  subtitle="Review incoming project requests from the public showcase site."
+>
+  <button mat-stroked-button type="button" (click)="refresh()">
+    <mat-icon aria-hidden="true">refresh</mat-icon>
+    Refresh
+  </button>
+</app-page-header>
+
+<mat-card class="inquiries-card" appearance="outlined">
+  <div class="filters-row">
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Search by company, contact, or service</mat-label>
+      <input matInput [formControl]="searchControl" placeholder="Type to filter…" />
+      <mat-icon matPrefix aria-hidden="true">search</mat-icon>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Status</mat-label>
+      <mat-select [formControl]="statusFilterControl">
+        <mat-option value="all">All statuses</mat-option>
+        @for (option of statusOptions; track option.value) {
+          <mat-option [value]="option.value">{{ option.label }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <button mat-button type="button" (click)="resetFilters()">Reset</button>
+  </div>
+
+  @if (isLoading()) {
+    <div class="inquiries-state">
+      <app-state-view kind="loading" message="Loading inquiries…" />
+    </div>
+  } @else if (errorMessage()) {
+    <div class="inquiries-state">
+      <app-state-view
+        kind="error"
+        title="Could not load inquiries"
+        [message]="errorMessage() || ''"
+        actionLabel="Retry"
+        (action)="refresh()"
+      />
+    </div>
+  } @else if (inquiries().length === 0) {
+    <div class="inquiries-state">
+      <app-state-view
+        kind="empty"
+        icon="inbox"
+        title="No matching inquiries"
+        message="Try clearing your search or status filter."
+        actionLabel="Reset filters"
+        (action)="resetFilters()"
+      />
+    </div>
+  } @else {
+    <div class="table-wrap">
+      <table mat-table [dataSource]="inquiries()" aria-label="Client inquiries">
+        <ng-container matColumnDef="company">
+          <th mat-header-cell *matHeaderCellDef>Company</th>
+          <td mat-cell *matCellDef="let row">
+            <div class="company-cell">
+              <strong>{{ row.company }}</strong>
+              <small>{{ row.fullName }} &middot; {{ row.email }}</small>
+            </div>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="serviceInterest">
+          <th mat-header-cell *matHeaderCellDef>Service</th>
+          <td mat-cell *matCellDef="let row">{{ row.serviceInterest }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="budgetRange">
+          <th mat-header-cell *matHeaderCellDef>Budget</th>
+          <td mat-cell *matCellDef="let row">{{ row.budgetRange }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="status">
+          <th mat-header-cell *matHeaderCellDef>Status</th>
+          <td mat-cell *matCellDef="let row">
+            @if (canEditStatus()) {
+              <mat-form-field
+                class="status-select"
+                appearance="outline"
+                subscriptSizing="dynamic"
+              >
+                <mat-select
+                  [value]="row.status"
+                  [attr.aria-label]="'Update status for ' + row.company"
+                  (selectionChange)="onStatusChange(row, $event.value)"
+                >
+                  @for (option of statusOptions; track option.value) {
+                    <mat-option [value]="option.value">{{ option.label }}</mat-option>
+                  }
+                </mat-select>
+              </mat-form-field>
+            } @else {
+              <span [class]="statusBadgeClass(row.status)">
+                {{ formatStatus(row.status) }}
+              </span>
+            }
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="createdAt">
+          <th mat-header-cell *matHeaderCellDef>Received</th>
+          <td mat-cell *matCellDef="let row">{{ row.createdAt | date: 'mediumDate' }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef>Actions</th>
+          <td mat-cell *matCellDef="let row">
+            <div class="actions-cell">
+              <button
+                mat-icon-button
+                type="button"
+                matTooltip="View details"
+                [attr.aria-label]="'View inquiry from ' + row.company"
+                (click)="openDetails(row)"
+              >
+                <mat-icon aria-hidden="true">visibility</mat-icon>
+              </button>
+
+              <button
+                *appHasRole="['admin']"
+                mat-icon-button
+                type="button"
+                color="warn"
+                matTooltip="Delete inquiry"
+                [attr.aria-label]="'Delete inquiry from ' + row.company"
+                (click)="confirmDelete(row)"
+              >
+                <mat-icon aria-hidden="true">delete_outline</mat-icon>
+              </button>
+            </div>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+      </table>
+    </div>
+
+    <mat-paginator
+      [length]="total()"
+      [pageIndex]="page()"
+      [pageSize]="pageSize()"
+      [pageSizeOptions]="[5, 10, 20]"
+      (page)="onPageChange($event)"
+      aria-label="Select page of inquiries"
+    />
+  }
+</mat-card>

@@ -1,0 +1,57 @@
+@use '../../../../../styles/variables' as vars;
+
+.inquiries-card {
+  padding: var(--space-5);
+}
+
+.filters-row {
+  display: grid;
+  grid-template-columns: 2fr 1fr auto;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-5);
+
+  @include vars.down(vars.$bp-sm) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.inquiries-state {
+  padding-block: var(--space-4);
+}
+
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+
+  table {
+    width: 100%;
+    min-width: 760px;
+  }
+}
+
+.company-cell {
+  display: flex;
+  flex-direction: column;
+  padding-block: var(--space-2);
+
+  strong {
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+  }
+
+  small {
+    font-size: var(--font-size-xs);
+    color: var(--color-text-muted);
+  }
+}
+
+.status-select {
+  width: 140px;
+}
+
+.actions-cell {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}

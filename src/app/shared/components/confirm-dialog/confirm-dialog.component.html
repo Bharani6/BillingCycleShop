@@ -1,0 +1,24 @@
+<h2 mat-dialog-title class="confirm-dialog__title">
+  @if (data.destructive) {
+    <mat-icon class="confirm-dialog__warn-icon" aria-hidden="true">warning_amber</mat-icon>
+  }
+  <span>{{ data.title }}</span>
+</h2>
+
+<mat-dialog-content class="confirm-dialog__content">
+  <p>{{ data.message }}</p>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button type="button" [mat-dialog-close]="false">
+    {{ data.cancelLabel || 'Cancel' }}
+  </button>
+  <button
+    mat-flat-button
+    type="button"
+    [color]="data.destructive ? 'warn' : 'primary'"
+    [mat-dialog-close]="true"
+  >
+    {{ data.confirmLabel || 'Confirm' }}
+  </button>
+</mat-dialog-actions>

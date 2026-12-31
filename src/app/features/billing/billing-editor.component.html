@@ -1,0 +1,486 @@
+<div class="editor-page">
+  @if (toast(); as t) {
+    <div class="toast-banner no-print" [class]="'toast-banner--' + t.type" role="status">
+      <span class="material-icons toast-icon" aria-hidden="true">
+        @if (t.type === 'success') { check_circle } @else if (t.type === 'warning') { warning_amber } @else { info }
+      </span>
+      <span class="toast-text">{{ t.text }}</span>
+      <button type="button" class="toast-close" (click)="dismissToast()" aria-label="Dismiss notification">
+        <span class="material-icons">close</span>
+      </button>
+    </div>
+  }
+
+  <!-- Mobile View Toggle -->
+  <div class="mobile-switcher no-print">
+    <button
+      type="button"
+      class="switch-btn"
+      [class.active]="mobileView() === 'form'"
+      (click)="setMobileView('form')"
+    >
+      <span class="material-icons">edit_note</span>
+      Enter Bill Details
+    </button>
+    <button
+      type="button"
+      class="switch-btn"
+      [class.active]="mobileView() === 'preview'"
+      (click)="setMobileView('preview')"
+    >
+      <span class="material-icons">visibility</span>
+      Invoice Preview (&#8377;{{ fmt(computedData().totals.netPayableAmount) }})
+    </button>
+  </div>
+
+  <div class="workspace-grid">
+    <!-- LEFT: OWNER BILLING FORM -->
+    <section
+      class="form-panel no-print"
+      [class.mobile-hidden]="mobileView() === 'preview'"
+      aria-label="Invoice Entry Form"
+    >
+      <div class="panel-header">
+        <div>
+          <h1 class="panel-title">
+            @if (store.isEditingSavedInvoice()) {
+              Editing Invoice
+            } @else {
+              Create Customer Bill
+            }
+          </h1>
+          <p class="panel-sub">
+            Type customer &amp; product details — live invoice updates instantly on the right.
+          </p>
+        </div>
+        <div class="header-actions">
+          <button type="button" class="btn-ghost" (click)="onLoadSample()" title="Preview exact reference bill">
+            <span class="material-icons">auto_awesome</span>
+            <span>Sample</span>
+          </button>
+          <button type="button" class="btn-ghost" (click)="onNewBill()">
+            <span class="material-icons">add_circle_outline</span>
+            <span>New</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- CUSTOMER DETAILS -->
+      <div class="form-card">
+        <div class="card-title-row">
+          <h2 class="card-title">
+            <span class="material-icons">person</span>
+            Customer Details
+          </h2>
+          @if (isCustomerPhoneValid()) {
+            <span class="valid-pill">
+              <span class="material-icons">check</span>
+              WhatsApp Ready
+            </span>
+          }
+        </div>
+
+        <div class="field-grid">
+          <label class="field span-2">
+            <span class="field-label">Customer Name <span class="req">*</span></span>
+            <input
+              type="text"
+              class="input"
+              placeholder="e.g. Rajesh Kumar"
+              [ngModel]="draft().customerName"
+              (ngModelChange)="updateField('customerName', $event)"
+            />
+          </label>
+
+          <label class="field">
+            <span class="field-label">Phone Number (WhatsApp) <span class="req">*</span></span>
+            <input
+              type="tel"
+              class="input"
+              placeholder="e.g. 9876543210"
+              [ngModel]="draft().customerMobile"
+              (ngModelChange)="updateField('customerMobile', $event)"
+            />
+          </label>
+
+          <label class="field">
+            <span class="field-label">Invoice Date</span>
+            <input
+              type="date"
+              class="input"
+              [ngModel]="draft().date"
+              (ngModelChange)="updateField('date', $event)"
+            />
+          </label>
+
+          <label class="field span-2">
+            <span class="field-label">Customer Address</span>
+            <input
+              type="text"
+              class="input"
+              placeholder="e.g. 14, Gandhi Nagar, Dharmapuri - 636701"
+              [ngModel]="draft().customerAddress"
+              (ngModelChange)="updateField('customerAddress', $event)"
+            />
+          </label>
+        </div>
+      </div>
+
+      <!-- INVOICE METADATA -->
+      <div class="form-card">
+        <div class="card-title-row">
+          <h2 class="card-title">
+            <span class="material-icons">description</span>
+            Bill &amp; Payment Info
+          </h2>
+        </div>
+
+        <div class="field-grid">
+          <label class="field">
+            <span class="field-label">Invoice No</span>
+            <input
+              type="text"
+              class="input mono-input"
+              [ngModel]="draft().invoiceNo"
+              (ngModelChange)="updateField('invoiceNo', $event)"
+            />
+          </label>
+
+          <label class="field">
+            <span class="field-label">Mode of Payment</span>
+            <select
+              class="input"
+              [ngModel]="draft().paymentMode"
+              (ngModelChange)="updateField('paymentMode', $event)"
+            >
+              @for (mode of paymentModes; track mode) {
+                <option [value]="mode">{{ mode }}</option>
+              }
+            </select>
+          </label>
+
+          <label class="field">
+            <span class="field-label">Vehicle / Ref</span>
+            <input
+              type="text"
+              class="input"
+              placeholder="Personal"
+              [ngModel]="draft().vehicleRef"
+              (ngModelChange)="updateField('vehicleRef', $event)"
+            />
+          </label>
+
+          <label class="field">
+            <span class="field-label">Payment Note / UPI Txn</span>
+            <input
+              type="text"
+              class="input"
+              placeholder="Paid via UPI (Txn: ...)"
+              [ngModel]="draft().paymentNote"
+              (ngModelChange)="updateField('paymentNote', $event)"
+            />
+          </label>
+
+          <label class="field span-2">
+            <span class="field-label">Seller Name</span>
+            <input
+              type="text"
+              class="input"
+              placeholder="e.g. Salesperson / Owner name"
+              [ngModel]="draft().sellerName || ''"
+              (ngModelChange)="updateField('sellerName', $event)"
+            />
+          </label>
+        </div>
+      </div>
+
+      <!-- PRODUCTS / LINE ITEMS -->
+      <div class="form-card">
+        <div class="card-title-row">
+          <h2 class="card-title">
+            <span class="material-icons">pedal_bike</span>
+            Products / Goods ({{ draft().items.length }})
+          </h2>
+          <button type="button" class="btn-add-inline" (click)="addItem()">
+            <span class="material-icons">add</span>
+            Add Item
+          </button>
+        </div>
+
+        <div class="items-list">
+          @for (item of draft().items; track item.id; let idx = $index) {
+            @let calc = getCalculatedLine(item.id);
+            <div class="item-card">
+              <div class="item-card-top">
+                <span class="item-index">Item #{{ idx + 1 }}</span>
+                <div class="item-actions">
+                  <button
+                    type="button"
+                    class="icon-btn"
+                    (click)="toggleItemTaxDetails(item.id)"
+                    [class.active]="isTaxExpanded(item.id)"
+                    title="Edit HSN Code, Unit, and GST %"
+                  >
+                    <span class="material-icons">tune</span>
+                    <span>HSN/GST</span>
+                  </button>
+                  <button
+                    type="button"
+                    class="icon-btn"
+                    (click)="duplicateItem(item.id)"
+                    title="Duplicate item"
+                  >
+                    <span class="material-icons">content_copy</span>
+                  </button>
+                  <button
+                    type="button"
+                    class="icon-btn danger"
+                    (click)="removeItem(item.id)"
+                    title="Remove item"
+                  >
+                    <span class="material-icons">delete_outline</span>
+                  </button>
+                </div>
+              </div>
+
+              <label class="field">
+                <span class="field-label">Description of Goods</span>
+                <textarea
+                  rows="2"
+                  class="input textarea"
+                  placeholder="e.g. Hercules Top Gear 26T 21-Speed MTB Bicycle&#10;(Matte Black/Red)"
+                  [ngModel]="item.description"
+                  (ngModelChange)="updateItemField(item.id, 'description', $event)"
+                ></textarea>
+              </label>
+
+              <div class="item-num-grid">
+                <label class="field">
+                  <span class="field-label">Qty</span>
+                  <input
+                    type="number"
+                    min="0"
+                    step="1"
+                    class="input num-input"
+                    [ngModel]="item.qty"
+                    (ngModelChange)="updateItemNumber(item.id, 'qty', $event)"
+                  />
+                </label>
+
+                <label class="field">
+                  <span class="field-label">Rate / MRP (&#8377;)</span>
+                  <input
+                    type="number"
+                    min="0"
+                    step="any"
+                    class="input num-input"
+                    placeholder="0"
+                    [ngModel]="item.rate"
+                    (ngModelChange)="updateItemNumber(item.id, 'rate', $event)"
+                  />
+                </label>
+
+                <label class="field">
+                  <span class="field-label">Discount (&#8377;)</span>
+                  <input
+                    type="number"
+                    min="0"
+                    step="any"
+                    class="input num-input"
+                    placeholder="0"
+                    [ngModel]="item.discount"
+                    (ngModelChange)="updateItemNumber(item.id, 'discount', $event)"
+                  />
+                </label>
+              </div>
+
+              @if (isTaxExpanded(item.id)) {
+                <div class="item-tax-grid">
+                  <label class="field">
+                    <span class="field-label">HSN Code</span>
+                    <input
+                      type="text"
+                      class="input mono-input"
+                      [ngModel]="item.hsnCode"
+                      (ngModelChange)="updateItemField(item.id, 'hsnCode', $event)"
+                    />
+                  </label>
+
+                  <label class="field">
+                    <span class="field-label">Unit</span>
+                    <input
+                      type="text"
+                      class="input"
+                      placeholder="Pcs"
+                      [ngModel]="item.unit"
+                      (ngModelChange)="updateItemField(item.id, 'unit', $event)"
+                    />
+                  </label>
+
+                  <label class="field">
+                    <span class="field-label">CGST %</span>
+                    <input
+                      type="number"
+                      min="0"
+                      max="28"
+                      step="0.5"
+                      class="input num-input"
+                      [ngModel]="item.cgstRate"
+                      (ngModelChange)="updateItemNumber(item.id, 'cgstRate', $event)"
+                    />
+                  </label>
+
+                  <label class="field">
+                    <span class="field-label">SGST %</span>
+                    <input
+                      type="number"
+                      min="0"
+                      max="28"
+                      step="0.5"
+                      class="input num-input"
+                      [ngModel]="item.sgstRate"
+                      (ngModelChange)="updateItemNumber(item.id, 'sgstRate', $event)"
+                    />
+                  </label>
+                </div>
+              }
+
+              @if (calc) {
+                <div class="item-calc-strip">
+                  <span>MRP: <strong>&#8377;{{ fmt(calc.grossAmount) }}</strong></span>
+                  <span>Taxable: <strong>&#8377;{{ fmt(calc.taxableValue) }}</strong></span>
+                  <span>GST ({{ calc.cgstRate + calc.sgstRate }}%): <strong>&#8377;{{ fmt(calc.cgstAmount + calc.sgstAmount) }}</strong></span>
+                  <span class="final-price">Final: <strong>&#8377;{{ fmt(calc.totalAmount) }}</strong></span>
+                </div>
+              }
+            </div>
+          }
+        </div>
+
+        <button type="button" class="btn-add-full" (click)="addItem()">
+          <span class="material-icons">add</span>
+          Add Another Product
+        </button>
+      </div>
+
+      <!-- LIVE TOTALS SUMMARY -->
+      <div class="totals-card">
+        <div class="total-row">
+          <span>Total MRP / Gross</span>
+          <span>&#8377;{{ fmt(computedData().totals.totalGross) }}</span>
+        </div>
+        <div class="total-row discount-row">
+          <span>Total Discount</span>
+          <span>-&#8377;{{ fmt(computedData().totals.totalDiscount) }}</span>
+        </div>
+        <div class="total-row">
+          <span>Total Taxable Value</span>
+          <span>&#8377;{{ fmt(computedData().totals.totalTaxableValue) }}</span>
+        </div>
+        <div class="total-row">
+          <span>CGST ({{ computedData().totals.cgstLabelRate }})</span>
+          <span>&#8377;{{ fmt(computedData().totals.totalCgst) }}</span>
+        </div>
+        <div class="total-row">
+          <span>SGST ({{ computedData().totals.sgstLabelRate }})</span>
+          <span>&#8377;{{ fmt(computedData().totals.totalSgst) }}</span>
+        </div>
+        <div class="total-row">
+          <span>Round Off</span>
+          <span>{{ fmtRoundOff(computedData().totals.roundOff) }}</span>
+        </div>
+        <div class="total-row grand-row">
+          <span>NET PAYABLE</span>
+          <span>&#8377;{{ fmt(computedData().totals.netPayableAmount) }}</span>
+        </div>
+        <div class="words-preview">{{ computedData().totals.amountInWords }}</div>
+      </div>
+
+      <!-- PRIMARY ACTION BAR -->
+      <div class="actions-card">
+        <button
+          type="button"
+          class="btn-wa"
+          [disabled]="isBusy()"
+          (click)="onSendWhatsApp()"
+        >
+          <span class="material-icons">send</span>
+          @if (isBusy()) {
+            {{ busyLabel() }}
+          } @else {
+            Send PDF on WhatsApp
+          }
+        </button>
+
+        <div class="secondary-actions">
+          <button type="button" class="btn-outline" [disabled]="isBusy()" (click)="onSaveInvoice()">
+            <span class="material-icons">save</span>
+            Save
+          </button>
+          <button type="button" class="btn-outline" [disabled]="isBusy()" (click)="onDownloadPdf()">
+            <span class="material-icons">picture_as_pdf</span>
+            PDF
+          </button>
+          <button type="button" class="btn-outline" [disabled]="isBusy()" (click)="onDownloadPng()">
+            <span class="material-icons">image</span>
+            Image
+          </button>
+          <button type="button" class="btn-outline" [disabled]="isBusy()" (click)="onPrint()">
+            <span class="material-icons">print</span>
+            Print
+          </button>
+        </div>
+
+        <p class="wa-helper-note">
+          Shares the invoice <strong>PDF only</strong> (no text message) to the customer's WhatsApp from <strong>{{ settings().ownerWhatsApp }}</strong>.
+          On desktop, the PDF downloads and a blank WhatsApp chat opens so you can attach &amp; send it.
+          <a routerLink="/settings" class="inline-link">Change shop details</a>
+        </p>
+      </div>
+    </section>
+
+    <!-- RIGHT: LIVE EXACT A4 INVOICE PREVIEW -->
+    <section
+      class="preview-panel"
+      [class.mobile-hidden]="mobileView() === 'form'"
+      aria-label="Live Invoice Preview"
+    >
+      <div class="preview-toolbar no-print">
+        <span class="preview-badge">
+          <span class="live-dot"></span>
+          Live A4 Invoice Preview
+        </span>
+        <div class="preview-quick-actions">
+          <button type="button" class="mini-btn" [disabled]="isBusy()" (click)="onDownloadPdf()">
+            <span class="material-icons">download</span>
+            PDF
+          </button>
+          <button type="button" class="mini-btn" (click)="onPrint()">
+            <span class="material-icons">print</span>
+            Print
+          </button>
+          <button type="button" class="mini-btn wa" [disabled]="isBusy()" (click)="onSendWhatsApp()">
+            <span class="material-icons">send</span>
+            WhatsApp
+          </button>
+        </div>
+      </div>
+
+      <div class="preview-viewport" #previewViewport>
+        <div
+          class="preview-scale-box"
+          [style.width.px]="scaledSheetWidth()"
+          [style.height.px]="scaledSheetHeight()"
+        >
+          <div
+            class="preview-transform-layer"
+            #invoiceSheetHost
+            [style.transform]="'scale(' + previewScale() + ')'"
+          >
+            <app-invoice-sheet [data]="computedData()" [settings]="settings()" />
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>

@@ -1,0 +1,327 @@
+<article class="invoice-paper" data-invoice-sheet="true">
+  <div class="invoice-frame">
+    <!-- HEADER -->
+    <header class="inv-header">
+      <div class="inv-logo" aria-hidden="true">
+        <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="50" cy="50" r="46" stroke="#163e64" stroke-width="4" />
+          <!-- Cyclist head -->
+          <circle cx="55.5" cy="24.5" r="6" fill="#163e64" />
+          <!-- Torso & arms -->
+          <path d="M36 45 L47 34 L57 38 L66 43" stroke="#163e64" stroke-width="6" stroke-linecap="round"
+            stroke-linejoin="round" />
+          <path d="M44 40 L37 49 L48 53 L47 68" stroke="#163e64" stroke-width="5.2" stroke-linecap="round"
+            stroke-linejoin="round" />
+          <path d="M52 38 L58 51 L55 62" stroke="#163e64" stroke-width="4.2" stroke-linecap="round"
+            stroke-linejoin="round" />
+          <!-- Rear wheel -->
+          <circle cx="30" cy="67" r="14" stroke="#163e64" stroke-width="3.6" />
+          <circle cx="30" cy="67" r="2.2" fill="#163e64" />
+          <!-- Front wheel -->
+          <circle cx="71" cy="67" r="14" stroke="#163e64" stroke-width="3.6" />
+          <circle cx="71" cy="67" r="2.2" fill="#163e64" />
+          <!-- Bike frame -->
+          <path d="M30 67 L46 67 L59 49 L39 50 Z" stroke="#163e64" stroke-width="3.2" stroke-linejoin="round" />
+          <path d="M71 67 L59 44 L66 43" stroke="#163e64" stroke-width="3.2" stroke-linecap="round"
+            stroke-linejoin="round" />
+          <path d="M35 47 L43 47" stroke="#163e64" stroke-width="3" stroke-linecap="round" />
+        </svg>
+      </div>
+
+      <div class="inv-brand">
+        <h1 class="inv-shop-name">{{ settings().shopName }}</h1>
+        <p class="inv-shop-address">{{ settings().address }}</p>
+        <p class="inv-shop-contact">
+          Phone: {{ settings().phones }} <span class="sep">|</span> Email: {{ settings().email }}
+        </p>
+      </div>
+    </header>
+
+    <!-- CATEGORY TAGLINE BAR -->
+    <div class="inv-tagline-bar">{{ settings().taglineBar }}</div>
+    <div class="inv-double-rule"></div>
+
+    <!-- TITLE -->
+    <h2 class="inv-title">{{ settings().invoiceTitle }}</h2>
+
+    <!-- METADATA & CUSTOMER BOXES -->
+    <section class="inv-meta-grid">
+      <div class="inv-meta-box">
+        <div class="meta-row">
+          <span class="meta-label">Invoice No:</span>
+          <span class="meta-val strong">{{ data().invoice.invoiceNo }}</span>
+        </div>
+        <div class="meta-row">
+          <span class="meta-label">Date:</span>
+          <span class="meta-val">{{ displayDate() }}</span>
+        </div>
+        <div class="meta-row">
+          <span class="meta-label">Place of Supply:</span>
+          <span class="meta-val">{{ settings().placeOfSupply }}</span>
+        </div>
+        <div class="meta-row">
+          <span class="meta-label">GSTIN:</span>
+          <span class="meta-val">{{ settings().gstin }}</span>
+        </div>
+        <div class="meta-row no-border">
+          <span class="meta-label">State Code:</span>
+          <span class="meta-val">{{ settings().stateCode }}</span>
+        </div>
+      </div>
+
+      <div class="inv-meta-box">
+        <div class="meta-row meta-row--heading">
+          <span class="meta-label">Customer Details</span>
+        </div>
+        <div class="meta-row">
+          <span class="meta-label">Name:</span>
+          <span class="meta-val strong">{{ data().invoice.customerName || '—' }}</span>
+        </div>
+        <div class="meta-row">
+          <span class="meta-label">Mobile:</span>
+          <span class="meta-val">{{ displayMobile() || '—' }}</span>
+        </div>
+        <div class="meta-row meta-row--address">
+          <span class="meta-label">Address:</span>
+          <span class="meta-val">{{ data().invoice.customerAddress || '—' }}</span>
+        </div>
+        <div class="meta-row meta-row--split no-border">
+          <span class="split-cell">
+            <span class="meta-label">Vehicle/Ref:</span>
+            <span class="meta-val">{{ data().invoice.vehicleRef || 'Personal' }}</span>
+          </span>
+          <span class="split-cell split-cell--right">
+            <span class="meta-label">Mode of Payment:</span>
+            <span class="meta-val">{{ data().invoice.paymentMode || 'Cash/UPI' }}</span>
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <!-- LINE ITEMS TABLE -->
+    <table class="inv-items-table">
+      <colgroup>
+        <col style="width: 4.5%" />
+        <col style="width: 23.3%" />
+        <col style="width: 9%" />
+        <col style="width: 4.2%" />
+        <col style="width: 4.8%" />
+        <col style="width: 8.6%" />
+        <col style="width: 8.8%" />
+        <col style="width: 7.4%" />
+        <col style="width: 8.2%" />
+        <col style="width: 6.3%" />
+        <col style="width: 6.3%" />
+        <col style="width: 8.6%" />
+      </colgroup>
+      <thead>
+        <tr>
+          <th rowspan="2">S.No.</th>
+          <th rowspan="2">Description of<br />Goods &amp; Services</th>
+          <th rowspan="2">HSN<br />Code</th>
+          <th rowspan="2">Qty</th>
+          <th rowspan="2">Unit</th>
+          <th rowspan="2">Rate<br />(&#8377;)</th>
+          <th rowspan="2">Gross<br />Amount<br />(&#8377;)</th>
+          <th rowspan="2">Discount<br />(&#8377;)</th>
+          <th rowspan="2">Taxable<br />Value</th>
+          <th class="gst-top">CGST</th>
+          <th class="gst-top">SGST</th>
+          <th rowspan="2">Total<br />Amount<br />(&#8377;)</th>
+        </tr>
+        <tr>
+          <th class="gst-sub">Rate / Amt</th>
+          <th class="gst-sub">Rate / Amt</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (line of activeLines(); track line.id; let idx = $index) {
+        <tr class="item-row">
+          <td class="ta-center">{{ idx + 1 }}</td>
+          <td class="ta-left desc-cell">
+            @for (dl of descriptionLines(line.description); track $index) {
+            <div class="desc-line">{{ dl }}</div>
+            }
+          </td>
+          <td class="ta-center mono-num">{{ line.hsnCode || '—' }}</td>
+          <td class="ta-center mono-num">{{ fmtQty(line.qty) }}</td>
+          <td class="ta-center">{{ line.unit || 'Pcs' }}</td>
+          <td class="ta-right mono-num">{{ fmt(line.rate) }}</td>
+          <td class="ta-right mono-num">{{ fmt(line.grossAmount) }}</td>
+          <td class="ta-right mono-num">{{ fmt(line.discount) }}</td>
+          <td class="ta-right mono-num">{{ fmt(line.taxableValue) }}</td>
+          <td class="ta-center gst-cell">
+            <div class="gst-rate">{{ line.cgstRate }}%</div>
+            <div class="gst-amt">({{ fmt(line.cgstAmount) }})</div>
+          </td>
+          <td class="ta-center gst-cell">
+            <div class="gst-rate">{{ line.sgstRate }}%</div>
+            <div class="gst-amt">({{ fmt(line.sgstAmount) }})</div>
+          </td>
+          <td class="ta-right mono-num strong">{{ fmt(line.totalAmount) }}</td>
+        </tr>
+        }
+        @for (blank of emptyRowIndexes(); track blank) {
+        <tr class="blank-row">
+          <td>&nbsp;</td>
+          <td>&nbsp;</td>
+          <td>&nbsp;</td>
+          <td>&nbsp;</td>
+          <td>&nbsp;</td>
+          <td>&nbsp;</td>
+          <td>&nbsp;</td>
+          <td>&nbsp;</td>
+          <td>&nbsp;</td>
+          <td>&nbsp;</td>
+          <td>&nbsp;</td>
+          <td>&nbsp;</td>
+        </tr>
+        }
+      </tbody>
+    </table>
+
+    <!-- SUMMARY TABLE -->
+    <table class="inv-summary-table">
+      <colgroup>
+        <col style="width: 60%" />
+        <col style="width: 24.5%" />
+        <col style="width: 15.5%" />
+      </colgroup>
+      <tbody>
+        <tr class="summary-strip-row">
+          <td class="strong">Total Items: {{ data().totals.itemCount }}</td>
+          <td class="ta-right strong">Total Items: {{ data().totals.itemCount }}</td>
+          <td class="ta-right strong">Total Qty: {{ fmtQty(data().totals.totalQty) }}</td>
+        </tr>
+        <tr>
+          <td class="empty-summary-cell"></td>
+          <td class="ta-right strong">Total Taxable Value:</td>
+          <td class="ta-right mono-num">&#8377;{{ fmt(data().totals.totalTaxableValue) }}</td>
+        </tr>
+        <tr>
+          <td class="empty-summary-cell"></td>
+          <td class="ta-right strong">Add CGST ({{ data().totals.cgstLabelRate }}):</td>
+          <td class="ta-right mono-num">&#8377;{{ fmt(data().totals.totalCgst) }}</td>
+        </tr>
+        <tr>
+          <td class="empty-summary-cell"></td>
+          <td class="ta-right strong">Add SGST ({{ data().totals.sgstLabelRate }}):</td>
+          <td class="ta-right mono-num">&#8377;{{ fmt(data().totals.totalSgst) }}</td>
+        </tr>
+        <tr>
+          <td class="empty-summary-cell"></td>
+          <td class="ta-right strong">Round Off:</td>
+          <td class="ta-right mono-num">{{ displayRoundOff() }}</td>
+        </tr>
+        <tr class="net-payable-row">
+          <td class="empty-summary-cell net-empty"></td>
+          <td class="ta-right net-label">NET PAYABLE AMOUNT:</td>
+          <td class="ta-right mono-num net-value">&#8377;{{ fmt(data().totals.netPayableAmount) }}</td>
+        </tr>
+        <tr class="words-row">
+          <td colspan="3">
+            <span class="strong">Amount in Words:</span> {{ data().totals.amountInWords }}
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- PAYMENT & GST BREAKUP -->
+    <section class="inv-bottom-grid">
+      <div class="inv-bank-box">
+        <div class="bank-title">Payment &amp; Bank Details:</div>
+        <div class="bank-line"><span class="strong">Bank:</span> {{ settings().bankName }}</div>
+        <div class="bank-line">
+          <span class="strong">A/c No:</span> {{ settings().bankAccountNo }}
+          <span class="bank-sep">|</span>
+          <span class="strong">IFSC:</span> {{ settings().bankIfsc }}
+        </div>
+        <div class="bank-line"><span class="strong">UPI:</span> {{ settings().upiId }}</div>
+        <div class="bank-line">
+          <span class="strong">Payment Mode:</span> {{ paymentModeLine() }}
+        </div>
+      </div>
+
+      <div class="inv-hsn-wrap">
+        <div class="hsn-heading">GST Breakup Summary</div>
+        <table class="inv-hsn-table">
+          <thead>
+            <tr>
+              <th>HSN/SAC</th>
+              <th>Taxable Value</th>
+              <th>CGST Rate</th>
+              <th>CGST Amt</th>
+              <th>SGST Rate</th>
+              <th>SGST Amt</th>
+              <th>Total Tax</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of data().totals.hsnBreakup; track row.hsnCode + '-' + row.cgstRate + '-' + row.sgstRate) {
+            <tr>
+              <td class="ta-center">{{ row.hsnCode }}</td>
+              <td class="ta-right mono-num">&#8377;{{ fmt(row.taxableValue) }}</td>
+              <td class="ta-center">{{ row.cgstRate }}%</td>
+              <td class="ta-right mono-num">&#8377;{{ fmt(row.cgstAmount) }}</td>
+              <td class="ta-center">{{ row.sgstRate }}%</td>
+              <td class="ta-right mono-num">&#8377;{{ fmt(row.sgstAmount) }}</td>
+              <td class="ta-right mono-num">&#8377;{{ fmt(row.totalTax) }}</td>
+            </tr>
+            } @empty {
+            <tr>
+              <td class="ta-center">—</td>
+              <td class="ta-right mono-num">&#8377;0.00</td>
+              <td class="ta-center">0%</td>
+              <td class="ta-right mono-num">&#8377;0.00</td>
+              <td class="ta-center">0%</td>
+              <td class="ta-right mono-num">&#8377;0.00</td>
+              <td class="ta-right mono-num">&#8377;0.00</td>
+            </tr>
+            }
+          </tbody>
+          <tfoot>
+            <tr>
+              <td class="ta-center strong">Total:</td>
+              <td class="ta-right mono-num strong">&#8377;{{ fmt(data().totals.totalTaxableValue) }}</td>
+              <td></td>
+              <td class="ta-right mono-num strong">&#8377;{{ fmt(data().totals.totalCgst) }}</td>
+              <td></td>
+              <td class="ta-right mono-num strong">&#8377;{{ fmt(data().totals.totalSgst) }}</td>
+              <td class="ta-right mono-num strong">&#8377;{{ fmt(data().totals.totalTax) }}</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </section>
+
+    <!-- DECLARATION & SIGNATORY -->
+    <section class="inv-footer-grid">
+      <div class="inv-terms">
+        <div class="seller-line">
+          <span class="strong">Seller Name:</span>
+          <span class="seller-val">{{ sellerNameDisplay() || '_____________________' }}</span>
+        </div>
+        <div class="terms-title">Declaration &amp; Terms:</div>
+        <ol class="terms-list">
+          @for (term of settings().terms; track $index) {
+          <li>{{ term }}</li>
+          }
+        </ol>
+        <div class="cert-text">{{ settings().certificationText }}</div>
+      </div>
+
+      <div class="inv-signatory">
+        <div class="sign-for">For <span class="strong">{{ settings().shopName }}</span></div>
+        <div class="sign-box" aria-hidden="true">
+          <span class="bracket bracket-left"></span>
+          <span class="bracket bracket-right"></span>
+        </div>
+        <div class="sign-caption">[ Authorized Signatory ]</div>
+      </div>
+    </section>
+  </div>
+
+  <footer class="inv-bottom-tagline">
+    {{ settings().footerLine }}
+  </footer>
+</article>

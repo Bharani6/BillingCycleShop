@@ -1,0 +1,178 @@
+<div class="settings-page">
+  <div class="page-head">
+    <div>
+      <h1 class="page-title">Shop &amp; Invoice Settings</h1>
+      <p class="page-sub">
+        All values printed on your invoice header, bank box, GST defaults, and WhatsApp sender details.
+      </p>
+    </div>
+
+    <div class="head-actions">
+      <button type="button" class="btn-outline" (click)="resetDefaults()">
+        <span class="material-icons">restart_alt</span>
+        Reset Defaults
+      </button>
+      <button type="button" class="btn-primary" (click)="save()">
+        <span class="material-icons">save</span>
+        Save Settings
+      </button>
+    </div>
+  </div>
+
+  @if (savedNotice()) {
+    <div class="saved-banner" role="status">
+      <span class="material-icons">check_circle</span>
+      Shop settings saved. All new &amp; live invoices now use these details.
+    </div>
+  }
+
+  <div class="settings-grid">
+    <!-- Shop Identity -->
+    <section class="settings-card">
+      <h2 class="card-heading">Shop Identity</h2>
+      <div class="fields">
+        <label class="field span-2">
+          <span>Shop Name</span>
+          <input type="text" [(ngModel)]="form.shopName" />
+        </label>
+        <label class="field span-2">
+          <span>Address</span>
+          <textarea rows="2" [(ngModel)]="form.address"></textarea>
+        </label>
+        <label class="field">
+          <span>Display Phones (on Bill)</span>
+          <input type="text" [(ngModel)]="form.phones" />
+        </label>
+        <label class="field">
+          <span>Owner WhatsApp Number</span>
+          <input type="text" [(ngModel)]="form.ownerWhatsApp" />
+        </label>
+        <label class="field span-2">
+          <span>Email</span>
+          <input type="email" [(ngModel)]="form.email" />
+        </label>
+        <label class="field span-2">
+          <span>Category Tagline Bar</span>
+          <input type="text" [(ngModel)]="form.taglineBar" />
+        </label>
+        <label class="field span-2">
+          <span>Invoice Title</span>
+          <input type="text" [(ngModel)]="form.invoiceTitle" />
+        </label>
+      </div>
+    </section>
+
+    <!-- Tax & Numbering -->
+    <section class="settings-card">
+      <h2 class="card-heading">GST &amp; Invoice Numbering</h2>
+      <div class="fields">
+        <label class="field">
+          <span>GSTIN</span>
+          <input type="text" [(ngModel)]="form.gstin" />
+        </label>
+        <label class="field">
+          <span>State Code</span>
+          <input type="text" [(ngModel)]="form.stateCode" />
+        </label>
+        <label class="field span-2">
+          <span>Place of Supply</span>
+          <input type="text" [(ngModel)]="form.placeOfSupply" />
+        </label>
+        <label class="field">
+          <span>Invoice Prefix</span>
+          <input type="text" [(ngModel)]="form.invoicePrefix" />
+        </label>
+        <label class="field">
+          <span>Next Invoice Sequence #</span>
+          <input type="number" min="1" [(ngModel)]="form.nextInvoiceSeq" />
+        </label>
+        <label class="field">
+          <span>Default HSN Code</span>
+          <input type="text" [(ngModel)]="form.defaultHsn" />
+        </label>
+        <label class="field">
+          <span>Default Unit</span>
+          <input type="text" [(ngModel)]="form.defaultUnit" />
+        </label>
+        <label class="field">
+          <span>Default CGST %</span>
+          <input type="number" min="0" max="28" step="0.5" [(ngModel)]="form.defaultCgstRate" />
+        </label>
+        <label class="field">
+          <span>Default SGST %</span>
+          <input type="number" min="0" max="28" step="0.5" [(ngModel)]="form.defaultSgstRate" />
+        </label>
+      </div>
+    </section>
+
+    <!-- Bank & UPI -->
+    <section class="settings-card">
+      <h2 class="card-heading">Payment &amp; Bank Details</h2>
+      <div class="fields">
+        <label class="field span-2">
+          <span>Bank Name &amp; Branch</span>
+          <input type="text" [(ngModel)]="form.bankName" />
+        </label>
+        <label class="field">
+          <span>Account Number</span>
+          <input type="text" [(ngModel)]="form.bankAccountNo" />
+        </label>
+        <label class="field">
+          <span>IFSC Code</span>
+          <input type="text" [(ngModel)]="form.bankIfsc" />
+        </label>
+        <label class="field">
+          <span>UPI ID</span>
+          <input type="text" [(ngModel)]="form.upiId" />
+        </label>
+        <label class="field">
+          <span>Default Payment Mode</span>
+          <select [(ngModel)]="form.defaultPaymentMode">
+            @for (mode of paymentModes; track mode) {
+              <option [value]="mode">{{ mode }}</option>
+            }
+          </select>
+        </label>
+        <label class="field">
+          <span>Default Payment Note</span>
+          <input type="text" [(ngModel)]="form.defaultPaymentNote" />
+        </label>
+        <label class="field">
+          <span>Default Vehicle / Ref</span>
+          <input type="text" [(ngModel)]="form.defaultVehicleRef" />
+        </label>
+        <label class="field span-2">
+          <span>Default Seller Name</span>
+          <input
+            type="text"
+            placeholder="Shown before Declaration & Terms"
+            [(ngModel)]="form.defaultSellerName"
+          />
+        </label>
+      </div>
+    </section>
+
+    <!-- Terms & Footer -->
+    <section class="settings-card">
+      <h2 class="card-heading">Terms &amp; Footer</h2>
+      <div class="fields">
+        <label class="field span-2">
+          <span>Declaration &amp; Terms (one per line)</span>
+          <textarea rows="4" [(ngModel)]="termsText"></textarea>
+        </label>
+        <label class="field span-2">
+          <span>Certification Line</span>
+          <input type="text" [(ngModel)]="form.certificationText" />
+        </label>
+        <label class="field">
+          <span>Footer Tagline</span>
+          <input type="text" [(ngModel)]="form.footerLine" />
+        </label>
+        <label class="field">
+          <span>Minimum Table Rows (Blank Grid)</span>
+          <input type="number" min="3" max="15" [(ngModel)]="form.minDisplayRows" />
+        </label>
+      </div>
+    </section>
+  </div>
+</div>

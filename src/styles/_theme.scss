@@ -1,0 +1,63 @@
+@use '@angular/material' as mat;
+@use './variables' as vars;
+
+html {
+  @include mat.theme(
+    (
+      color: (
+        primary: mat.$azure-palette,
+        tertiary: mat.$cyan-palette,
+      ),
+      typography: vars.$font-sans,
+      density: 0,
+    )
+  );
+}
+
+// Keep Material surfaces and borders aligned with our design tokens
+.mat-mdc-card {
+  --mdc-elevated-card-container-color: var(--color-surface);
+  --mdc-outlined-card-container-color: var(--color-surface);
+  --mdc-outlined-card-outline-color: var(--color-border);
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+}
+
+.mat-mdc-dialog-container .mdc-dialog__surface {
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  border-radius: var(--radius-lg);
+}
+
+.mat-mdc-table {
+  background-color: var(--color-surface);
+  color: var(--color-text);
+}
+
+.mat-mdc-paginator {
+  background-color: var(--color-surface);
+  color: var(--color-text-secondary);
+}
+
+.mat-mdc-snack-bar-container {
+  &.snack-success .mdc-snackbar__surface {
+    background-color: #166534;
+    color: #ffffff;
+  }
+
+  &.snack-error .mdc-snackbar__surface {
+    background-color: #991b1b;
+    color: #ffffff;
+  }
+
+  &.snack-info .mdc-snackbar__surface {
+    background-color: #1e3a8a;
+    color: #ffffff;
+  }
+}
+
+.mat-drawer,
+.mat-sidenav {
+  background-color: var(--color-surface);
+  color: var(--color-text);
+}

@@ -1,0 +1,43 @@
+.state-view {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: var(--space-3);
+  padding: var(--space-10) var(--space-6);
+  background: var(--color-surface);
+  border: 1px dashed var(--color-border-strong);
+  border-radius: var(--radius-md);
+
+  &--error {
+    border-color: var(--color-danger);
+    background: var(--color-danger-soft);
+  }
+
+  &__icon-wrap {
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    border-radius: var(--radius-pill);
+    background: var(--color-bg-alt);
+    color: var(--color-text-muted);
+
+    .state-view--error & {
+      background: rgba(185, 28, 28, 0.14);
+      color: var(--color-danger);
+    }
+  }
+
+  &__title {
+    font-size: var(--font-size-lg);
+    font-weight: 700;
+  }
+
+  &__message {
+    max-width: 420px;
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+  }
+}

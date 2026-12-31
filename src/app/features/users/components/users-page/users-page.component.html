@@ -1,0 +1,164 @@
+<app-page-header
+  eyebrow="Access Management"
+  title="Team & Client Users"
+  subtitle="Manage workspace roles, onboarding invitations, and account status."
+>
+  <button mat-stroked-button type="button" (click)="refresh()">
+    <mat-icon aria-hidden="true">refresh</mat-icon>
+    Refresh
+  </button>
+
+  <button
+    *appHasRole="['admin', 'manager']"
+    mat-flat-button
+    color="primary"
+    type="button"
+    (click)="openCreateDialog()"
+  >
+    <mat-icon aria-hidden="true">person_add</mat-icon>
+    Add User
+  </button>
+</app-page-header>
+
+<mat-card class="users-card" appearance="outlined">
+  <div class="filters-row">
+    <mat-form-field class="filters-row__search" appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Search by name, email, or department</mat-label>
+      <input matInput [formControl]="searchControl" placeholder="Type to filter…" />
+      <mat-icon matPrefix aria-hidden="true">search</mat-icon>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Role</mat-label>
+      <mat-select [formControl]="roleControl">
+        <mat-option value="all">All roles</mat-option>
+        <mat-option value="admin">Admin</mat-option>
+        <mat-option value="manager">Manager</mat-option>
+        <mat-option value="viewer">Viewer</mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Status</mat-label>
+      <mat-select [formControl]="statusControl">
+        <mat-option value="all">All statuses</mat-option>
+        <mat-option value="active">Active</mat-option>
+        <mat-option value="invited">Invited</mat-option>
+        <mat-option value="suspended">Suspended</mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <button mat-button type="button" (click)="resetFilters()">Reset</button>
+  </div>
+
+  @if (isLoading()) {
+    <div class="users-state">
+      <app-state-view kind="loading" message="Loading user directory…" />
+    </div>
+  } @else if (errorMessage()) {
+    <div class="users-state">
+      <app-state-view
+        kind="error"
+        title="Could not load users"
+        [message]="errorMessage() || ''"
+        actionLabel="Retry"
+        (action)="refresh()"
+      />
+    </div>
+  } @else if (users().length === 0) {
+    <div class="users-state">
+      <app-state-view
+        kind="empty"
+        icon="group_off"
+        title="No matching users found"
+        message="Try adjusting your search or filter criteria."
+        actionLabel="Reset filters"
+        (action)="resetFilters()"
+      />
+    </div>
+  } @else {
+    <div class="table-wrap">
+      <table mat-table [dataSource]="users()" aria-label="Workspace users">
+        <ng-container matColumnDef="user">
+          <th mat-header-cell *matHeaderCellDef>User</th>
+          <td mat-cell *matCellDef="let user">
+            <div class="user-cell">
+              <span class="user-cell__avatar" aria-hidden="true">{{ user.name | initials }}</span>
+              <div>
+                <strong>{{ user.name }}</strong>
+                <small>{{ user.email }}</small>
+              </div>
+            </div>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="department">
+          <th mat-header-cell *matHeaderCellDef>Department</th>
+          <td mat-cell *matCellDef="let user">{{ user.department }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="role">
+          <th mat-header-cell *matHeaderCellDef>Role</th>
+          <td mat-cell *matCellDef="let user">
+            <span [class]="roleBadgeClass(user.role)">{{ user.role }}</span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="status">
+          <th mat-header-cell *matHeaderCellDef>Status</th>
+          <td mat-cell *matCellDef="let user">
+            <span [class]="statusBadgeClass(user.status)">{{ user.status }}</span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="lastActiveAt">
+          <th mat-header-cell *matHeaderCellDef>Last Active</th>
+          <td mat-cell *matCellDef="let user">{{ user.lastActiveAt | date: 'mediumDate' }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef>Actions</th>
+          <td mat-cell *matCellDef="let user">
+            <div class="actions-cell">
+              <button
+                *appHasRole="['admin', 'manager']"
+                mat-icon-button
+                type="button"
+                matTooltip="Edit user"
+                [attr.aria-label]="'Edit ' + user.name"
+                (click)="openEditDialog(user)"
+              >
+                <mat-icon aria-hidden="true">edit</mat-icon>
+              </button>
+
+              <button
+                *appHasRole="['admin']"
+                mat-icon-button
+                type="button"
+                color="warn"
+                matTooltip="Delete user"
+                [disabled]="authService.currentUser()?.id === user.id"
+                [attr.aria-label]="'Delete ' + user.name"
+                (click)="confirmDelete(user)"
+              >
+                <mat-icon aria-hidden="true">delete_outline</mat-icon>
+              </button>
+            </div>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+      </table>
+    </div>
+
+    <mat-paginator
+      [length]="total()"
+      [pageIndex]="page()"
+      [pageSize]="pageSize()"
+      [pageSizeOptions]="[5, 10, 20]"
+      (page)="onPageChange($event)"
+      aria-label="Select page of users"
+    />
+  }
+</mat-card>

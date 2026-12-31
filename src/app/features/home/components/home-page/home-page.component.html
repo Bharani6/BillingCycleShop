@@ -1,0 +1,203 @@
+<section class="hero">
+  <div class="container hero__grid">
+    <div class="hero__copy">
+      <span class="hero__badge">
+        <mat-icon aria-hidden="true">auto_awesome</mat-icon>
+        Trusted Engineering Partner
+      </span>
+      <h1 class="hero__title">Build resilient digital products your clients love to use</h1>
+      <p class="hero__subtitle">
+        {{ brand.description }} From enterprise Angular portals to cloud-native APIs, our teams
+        deliver clean, measurable outcomes.
+      </p>
+      <div class="hero__actions">
+        <a mat-flat-button color="primary" [routerLink]="['/']" fragment="contact">
+          Start a Project
+          <mat-icon aria-hidden="true">arrow_forward</mat-icon>
+        </a>
+        <a mat-stroked-button [routerLink]="['/']" fragment="case-studies">
+          View Case Studies
+        </a>
+      </div>
+    </div>
+
+    @if (overview(); as data) {
+      <aside class="hero__metrics" aria-label="Company highlights">
+        @for (metric of data.metrics; track metric.label) {
+          <div class="metric-tile">
+            <strong class="metric-tile__value">{{ metric.value }}</strong>
+            <span class="metric-tile__label">{{ metric.label }}</span>
+          </div>
+        }
+      </aside>
+    }
+  </div>
+</section>
+
+@if (isLoading()) {
+  <div class="container state-section">
+    <app-state-view kind="loading" message="Loading capabilities and client stories…" />
+  </div>
+} @else if (errorMessage()) {
+  <div class="container state-section">
+    <app-state-view
+      kind="error"
+      title="Could not load showcase content"
+      [message]="errorMessage() || ''"
+      actionLabel="Retry"
+      (action)="loadOverview()"
+    />
+  </div>
+} @else if (overview(); as data) {
+  <section id="services" class="section">
+    <div class="container">
+      <div class="section-heading">
+        <p class="section-heading__eyebrow">Capabilities</p>
+        <h2>Architecture-first services tailored to scale</h2>
+        <p>Modular teams built around strict frontend, backend, and cloud reliability standards.</p>
+      </div>
+
+      <div class="filter-bar" role="group" aria-label="Filter services by category">
+        @for (option of categoryOptions; track option.value) {
+          <button
+            type="button"
+            class="filter-pill"
+            [class.filter-pill--active]="activeCategory() === option.value"
+            [attr.aria-pressed]="activeCategory() === option.value"
+            (click)="selectCategory(option.value)"
+          >
+            {{ option.label }}
+          </button>
+        }
+      </div>
+
+      <div class="card-grid card-grid--3">
+        @for (service of filteredServices(); track service.id) {
+          <mat-card class="service-card" appearance="outlined">
+            <div class="service-card__icon">
+              <mat-icon aria-hidden="true">{{ service.icon }}</mat-icon>
+            </div>
+            <h3>{{ service.title }}</h3>
+            <p class="service-card__summary">{{ service.summary }}</p>
+            <ul class="service-card__list">
+              @for (item of service.deliverables; track item) {
+                <li>
+                  <mat-icon aria-hidden="true">check_circle</mat-icon>
+                  <span>{{ item }}</span>
+                </li>
+              }
+            </ul>
+          </mat-card>
+        }
+      </div>
+    </div>
+  </section>
+
+  <section id="case-studies" class="section section--alt">
+    <div class="container">
+      <div class="section-heading">
+        <p class="section-heading__eyebrow">Selected Work</p>
+        <h2>Measurable impact for enterprise teams</h2>
+        <p>Real platforms shipped on predictable schedules with strict engineering rigor.</p>
+      </div>
+
+      <div class="card-grid card-grid--3">
+        @for (study of data.caseStudies; track study.id) {
+          <mat-card class="case-card" appearance="outlined">
+            <div class="case-card__top">
+              <span class="status-badge status-badge--info">{{ study.industry }}</span>
+              <span class="case-card__metric">{{ study.metric }}</span>
+            </div>
+            <p class="case-card__client">{{ study.client }}</p>
+            <h3>{{ study.title }}</h3>
+            <p class="case-card__outcome">{{ study.outcome }}</p>
+            <div class="case-card__tags">
+              @for (tag of study.tags; track tag) {
+                <span class="tag-chip">{{ tag }}</span>
+              }
+            </div>
+          </mat-card>
+        }
+      </div>
+    </div>
+  </section>
+
+  <section id="process" class="section">
+    <div class="container">
+      <div class="section-heading">
+        <p class="section-heading__eyebrow">How We Work</p>
+        <h2>From discovery to production in clear milestones</h2>
+      </div>
+
+      <div class="process-grid">
+        @for (step of data.processSteps; track step.stepNumber) {
+          <article class="process-step">
+            <span class="process-step__num">{{ step.stepNumber }}</span>
+            <h3>{{ step.title }}</h3>
+            <p>{{ step.description }}</p>
+          </article>
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--alt" aria-label="Client testimonials">
+    <div class="container">
+      <div class="section-heading">
+        <p class="section-heading__eyebrow">Client Feedback</p>
+        <h2>Teams that ship with us stay with us</h2>
+      </div>
+
+      <div class="card-grid card-grid--3">
+        @for (testimonial of data.testimonials; track testimonial.id) {
+          <mat-card class="testimonial-card" appearance="outlined">
+            <div class="testimonial-card__stars" [attr.aria-label]="testimonial.rating + ' out of 5 stars'">
+              @for (star of ratingStars; track star) {
+                <mat-icon aria-hidden="true">star</mat-icon>
+              }
+            </div>
+            <blockquote>“{{ testimonial.quote }}”</blockquote>
+            <footer>
+              <strong>{{ testimonial.author }}</strong>
+              <span>{{ testimonial.role }}, {{ testimonial.company }}</span>
+            </footer>
+          </mat-card>
+        }
+      </div>
+    </div>
+  </section>
+
+  <section id="contact" class="section">
+    <div class="container contact-grid">
+      <div class="contact-copy">
+        <p class="section-heading__eyebrow">Start a Conversation</p>
+        <h2>Tell us what you are building next</h2>
+        <p>
+          Share your goals and timeline. Our engineering directors reply within one business day
+          with an actionable scoping plan.
+        </p>
+
+        <dl class="contact-details">
+          <div>
+            <dt><mat-icon aria-hidden="true">mail</mat-icon> Email</dt>
+            <dd><a [href]="'mailto:' + brand.email">{{ brand.email }}</a></dd>
+          </div>
+          <div>
+            <dt><mat-icon aria-hidden="true">call</mat-icon> Phone</dt>
+            <dd>{{ brand.phone }}</dd>
+          </div>
+          <div>
+            <dt><mat-icon aria-hidden="true">location_on</mat-icon> Office</dt>
+            <dd>{{ brand.location }}</dd>
+          </div>
+          <div>
+            <dt><mat-icon aria-hidden="true">schedule</mat-icon> Hours</dt>
+            <dd>{{ brand.businessHours }}</dd>
+          </div>
+        </dl>
+      </div>
+
+      <app-inquiry-form [serviceOptions]="serviceNames()" />
+    </div>
+  </section>
+}

@@ -1,0 +1,158 @@
+import { Injectable } from '@angular/core';
+import { sanitizeWhatsAppPhone } from '../../shared/utils/indian-format';
+
+@Injectable({ providedIn: 'root' })
+export class InvoiceExportService {
+  buildFileName(invoiceNo: string, customerName: string, ext: 'pdf' | 'png'): string {
+    const safeInv = (invoiceNo || 'Invoice').replace(/[^a-zA-Z0-9_-]+/g, '-');
+    const safeName = (customerName || 'Customer')
+      .trim()
+      .replace(/[^a-zA-Z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '')
+      .slice(0, 32);
+    return safeName ? `${safeInv}_${safeName}.${ext}` : `${safeInv}.${ext}`;
+  }
+
+  buildWhatsAppUrl(customerPhone: string): string {
+    const cleanPhone = sanitizeWhatsAppPhone(customerPhone);
+    return cleanPhone ? `https://wa.me/${cleanPhone}` : `https://wa.me/`;
+  }
+
+  async renderElementToCanvas(element: HTMLElement): Promise<HTMLCanvasElement> {
+    const { default: html2canvas } = await import('html2canvas');
+    // Clone off-screen at fixed A4-like pixel width so mobile zoom/scale doesn't distort output
+    const host = document.createElement('div');
+    host.style.position = 'fixed';
+    host.style.left = '-10000px';
+    host.style.top = '0';
+    host.style.width = '794px'; // A4 width at 96 DPI
+    host.style.background = '#ffffff';
+    host.style.zIndex = '-1';
+
+    const clone = element.cloneNode(true) as HTMLElement;
+    clone.style.transform = 'none';
+    clone.style.width = '794px';
+    clone.style.minHeight = '1123px';
+    clone.style.margin = '0';
+    clone.style.boxShadow = 'none';
+    host.appendChild(clone);
+    document.body.appendChild(host);
+
+    try {
+      if (document.fonts && document.fonts.ready) {
+        await document.fonts.ready;
+      }
+      return await html2canvas(clone, {
+        scale: 2.2,
+        useCORS: true,
+        backgroundColor: '#ffffff',
+        logging: false,
+        width: 794,
+        windowWidth: 794,
+      });
+    } finally {
+      document.body.removeChild(host);
+    }
+  }
+
+  async generatePdfBlob(element: HTMLElement): Promise<Blob> {
+    const [{ jsPDF }, canvas] = await Promise.all([
+      import('jspdf'),
+      this.renderElementToCanvas(element),
+    ]);
+
+    const imgData = canvas.toDataURL('image/png');
+    const pdf = new jsPDF({
+      orientation: 'portrait',
+      unit: 'mm',
+      format: 'a4',
+      compress: true,
+    });
+
+    const pageWidth = pdf.internal.pageSize.getWidth();
+    const pageHeight = pdf.internal.pageSize.getHeight();
+    const imgWidth = pageWidth;
+    const imgHeight = (canvas.height * imgWidth) / canvas.width;
+
+    if (imgHeight <= pageHeight) {
+      pdf.addImage(imgData, 'PNG', 0, 0, imgWidth, imgHeight, undefined, 'FAST');
+    } else {
+      // Fit cleanly onto a single A4 page for tall invoices with many rows
+      const ratio = pageHeight / imgHeight;
+      const fittedWidth = imgWidth * ratio;
+      const offsetX = (pageWidth - fittedWidth) / 2;
+      pdf.addImage(imgData, 'PNG', offsetX, 0, fittedWidth, pageHeight, undefined, 'FAST');
+    }
+
+    return pdf.output('blob');
+  }
+
+  async downloadPdf(element: HTMLElement, fileName: string): Promise<Blob> {
+    const blob = await this.generatePdfBlob(element);
+    this.triggerDownload(blob, fileName);
+    return blob;
+  }
+
+  async downloadPng(element: HTMLElement, fileName: string): Promise<Blob> {
+    const canvas = await this.renderElementToCanvas(element);
+    const blob = await new Promise<Blob>((resolve, reject) => {
+      canvas.toBlob((b) => {
+        if (b) resolve(b);
+        else reject(new Error('Could not generate image blob.'));
+      }, 'image/png');
+    });
+    this.triggerDownload(blob, fileName);
+    return blob;
+  }
+
+  canShareFiles(): boolean {
+    if (typeof navigator === 'undefined' || typeof navigator.share !== 'function') {
+      return false;
+    }
+    if (typeof navigator.canShare !== 'function') {
+      return false;
+    }
+    try {
+      const dummy = new File(['ok'], 'test.pdf', { type: 'application/pdf' });
+      return navigator.canShare({ files: [dummy] });
+    } catch {
+      return false;
+    }
+  }
+
+  async sharePdfWithSystemSheet(
+    element: HTMLElement,
+    fileName: string,
+    title: string,
+  ): Promise<boolean> {
+    if (!this.canShareFiles()) return false;
+    const blob = await this.generatePdfBlob(element);
+    const file = new File([blob], fileName, { type: 'application/pdf' });
+    await navigator.share({
+      title,
+      files: [file],
+    });
+    return true;
+  }
+
+  openWhatsAppChat(customerPhone: string): string {
+    const url = this.buildWhatsAppUrl(customerPhone);
+    window.open(url, '_blank', 'noopener,noreferrer');
+    return url;
+  }
+
+  printCurrentInvoice(): void {
+    window.print();
+  }
+
+  triggerDownload(blob: Blob, fileName: string): void {
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = fileName;
+    document.body.appendChild(anchor);
+    anchor.click();
+    document.body.removeChild(anchor);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+}

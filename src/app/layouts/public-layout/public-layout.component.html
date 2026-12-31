@@ -1,0 +1,157 @@
+<a class="skip-link" href="#main-content">Skip to main content</a>
+
+<mat-sidenav-container class="public-shell">
+  <mat-sidenav
+    class="mobile-drawer"
+    mode="over"
+    position="end"
+    [opened]="mobileMenuOpen()"
+    (closedStart)="closeMobileMenu()"
+    aria-label="Mobile navigation"
+  >
+    <div class="mobile-drawer__header">
+      <span class="brand-mark" aria-hidden="true">{{ brand.shortName }}</span>
+      <span class="mobile-drawer__title">{{ brand.name }}</span>
+      <button
+        mat-icon-button
+        type="button"
+        aria-label="Close navigation menu"
+        (click)="closeMobileMenu()"
+      >
+        <mat-icon aria-hidden="true">close</mat-icon>
+      </button>
+    </div>
+
+    <mat-divider></mat-divider>
+
+    <mat-nav-list>
+      @for (link of navLinks; track link.fragment) {
+        <a
+          mat-list-item
+          [routerLink]="['/']"
+          [fragment]="link.fragment"
+          (click)="closeMobileMenu()"
+        >
+          {{ link.label }}
+        </a>
+      }
+    </mat-nav-list>
+
+    <mat-divider></mat-divider>
+
+    <div class="mobile-drawer__actions">
+      <a
+        mat-flat-button
+        color="primary"
+        [routerLink]="authService.isAuthenticated() ? ['/admin/dashboard'] : ['/auth/login']"
+        (click)="closeMobileMenu()"
+      >
+        <mat-icon aria-hidden="true">dashboard</mat-icon>
+        {{ authService.isAuthenticated() ? 'Open Dashboard' : 'Client Portal' }}
+      </a>
+    </div>
+  </mat-sidenav>
+
+  <mat-sidenav-content class="public-shell__content">
+    <header class="site-header">
+      <div class="container site-header__inner">
+        <a class="brand" [routerLink]="['/']" aria-label="{{ brand.name }} home">
+          <span class="brand-mark" aria-hidden="true">{{ brand.shortName }}</span>
+          <span class="brand__text">
+            <strong>{{ brand.name }}</strong>
+            <small>{{ brand.tagline }}</small>
+          </span>
+        </a>
+
+        <nav class="site-nav" aria-label="Primary navigation">
+          @for (link of navLinks; track link.fragment) {
+            <a class="site-nav__link" [routerLink]="['/']" [fragment]="link.fragment">
+              {{ link.label }}
+            </a>
+          }
+        </nav>
+
+        <div class="site-header__actions">
+          <button
+            mat-icon-button
+            type="button"
+            [attr.aria-label]="themeService.isDark() ? 'Switch to light mode' : 'Switch to dark mode'"
+            [matTooltip]="themeService.isDark() ? 'Light mode' : 'Dark mode'"
+            (click)="themeService.toggleTheme()"
+          >
+            <mat-icon aria-hidden="true">
+              {{ themeService.isDark() ? 'light_mode' : 'dark_mode' }}
+            </mat-icon>
+          </button>
+
+          <a
+            class="desktop-cta"
+            mat-flat-button
+            color="primary"
+            [routerLink]="authService.isAuthenticated() ? ['/admin/dashboard'] : ['/auth/login']"
+          >
+            <mat-icon aria-hidden="true">admin_panel_settings</mat-icon>
+            {{ authService.isAuthenticated() ? 'Dashboard' : 'Admin Portal' }}
+          </a>
+
+          <button
+            class="mobile-toggle"
+            mat-icon-button
+            type="button"
+            aria-label="Open navigation menu"
+            (click)="mobileMenuOpen.set(true)"
+          >
+            <mat-icon aria-hidden="true">menu</mat-icon>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main-content" class="public-main">
+      <router-outlet />
+    </main>
+
+    <footer class="site-footer">
+      <div class="container site-footer__grid">
+        <div class="site-footer__brand">
+          <div class="brand">
+            <span class="brand-mark" aria-hidden="true">{{ brand.shortName }}</span>
+            <span class="brand__text">
+              <strong>{{ brand.name }}</strong>
+              <small>{{ brand.tagline }}</small>
+            </span>
+          </div>
+          <p class="site-footer__desc">{{ brand.description }}</p>
+        </div>
+
+        <div class="site-footer__col">
+          <h3>Explore</h3>
+          <ul>
+            @for (link of navLinks; track link.fragment) {
+              <li>
+                <a [routerLink]="['/']" [fragment]="link.fragment">{{ link.label }}</a>
+              </li>
+            }
+          </ul>
+        </div>
+
+        <div class="site-footer__col">
+          <h3>Contact</h3>
+          <ul>
+            <li>{{ brand.location }}</li>
+            <li><a [href]="'mailto:' + brand.email">{{ brand.email }}</a></li>
+            <li>{{ brand.phone }}</li>
+            <li>{{ brand.businessHours }}</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="site-footer__bottom">
+        <div class="container site-footer__bottom-inner">
+          <span>&copy; {{ brand.copyrightYear }} {{ brand.name }}. All rights reserved.</span>
+          <a [routerLink]="['/auth/login']">Team Sign In</a>
+        </div>
+      </div>
+    </footer>
+  </mat-sidenav-content>
+</mat-sidenav-container>

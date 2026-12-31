@@ -1,0 +1,46 @@
+@use '../../../../styles/variables' as vars;
+
+.page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-bottom: var(--space-6);
+
+  &__content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    max-width: 680px;
+  }
+
+  &__eyebrow {
+    font-size: var(--font-size-xs);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-primary);
+  }
+
+  &__title {
+    font-size: var(--font-size-3xl);
+    font-weight: 800;
+
+    @include vars.down(vars.$bp-sm) {
+      font-size: var(--font-size-2xl);
+    }
+  }
+
+  &__subtitle {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+  }
+}

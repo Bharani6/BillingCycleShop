@@ -1,0 +1,212 @@
+@use '../../../styles/variables' as vars;
+
+.public-shell {
+  min-height: 100vh;
+  background: var(--color-bg);
+
+  &__content {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+}
+
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  height: vars.$toolbar-height;
+  background: var(--header-bg);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--color-border);
+
+  &__inner {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+  }
+
+  &__actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+
+  &__text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.15;
+
+    strong {
+      font-family: vars.$font-display;
+      font-size: var(--font-size-base);
+      font-weight: 800;
+      color: var(--color-text);
+    }
+
+    small {
+      font-size: var(--font-size-xs);
+      color: var(--color-text-muted);
+
+      @include vars.down(vars.$bp-sm) {
+        display: none;
+      }
+    }
+  }
+}
+
+.brand-mark {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: var(--radius-sm);
+  background: var(--color-primary);
+  color: var(--color-primary-contrast);
+  font-family: vars.$font-display;
+  font-weight: 800;
+  font-size: var(--font-size-sm);
+  letter-spacing: 0.04em;
+  flex-shrink: 0;
+}
+
+.site-nav {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+
+  @include vars.down(vars.$bp-md) {
+    display: none;
+  }
+
+  &__link {
+    font-size: var(--font-size-sm);
+    font-weight: 500;
+    color: var(--color-text-secondary);
+    transition: color var(--transition-fast);
+
+    &:hover {
+      color: var(--color-primary);
+    }
+  }
+}
+
+.desktop-cta {
+  @include vars.down(vars.$bp-md) {
+    display: none;
+  }
+}
+
+.mobile-toggle {
+  display: none;
+
+  @include vars.down(vars.$bp-md) {
+    display: inline-flex;
+  }
+}
+
+.mobile-drawer {
+  width: 280px;
+  padding: var(--space-4);
+
+  &__header {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding-bottom: var(--space-4);
+  }
+
+  &__title {
+    font-weight: 700;
+    flex: 1;
+  }
+
+  &__actions {
+    padding-top: var(--space-4);
+
+    a {
+      width: 100%;
+    }
+  }
+}
+
+.public-main {
+  flex: 1;
+}
+
+.site-footer {
+  background: var(--color-surface);
+  border-top: 1px solid var(--color-border);
+  margin-top: var(--space-16);
+
+  &__grid {
+    display: grid;
+    grid-template-columns: 1.8fr 1fr 1.2fr;
+    gap: var(--space-10);
+    padding-block: var(--space-12);
+
+    @include vars.down(vars.$bp-md) {
+      grid-template-columns: 1fr;
+      gap: var(--space-8);
+    }
+  }
+
+  &__desc {
+    margin-top: var(--space-4);
+    max-width: 380px;
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+  }
+
+  &__col {
+    h3 {
+      font-size: var(--font-size-sm);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--color-text-muted);
+      margin-bottom: var(--space-4);
+    }
+
+    ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+      font-size: var(--font-size-sm);
+      color: var(--color-text-secondary);
+    }
+
+    a:hover {
+      color: var(--color-primary);
+    }
+  }
+
+  &__bottom {
+    border-top: 1px solid var(--color-border);
+    padding-block: var(--space-4);
+    font-size: var(--font-size-xs);
+    color: var(--color-text-muted);
+  }
+
+  &__bottom-inner {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-2);
+
+    a:hover {
+      color: var(--color-primary);
+    }
+  }
+}

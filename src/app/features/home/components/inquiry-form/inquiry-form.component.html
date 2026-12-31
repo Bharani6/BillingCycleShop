@@ -1,0 +1,118 @@
+<mat-card class="inquiry-card" appearance="outlined">
+  @if (submitted()) {
+    <div class="inquiry-success" role="status">
+      <div class="inquiry-success__icon">
+        <mat-icon aria-hidden="true">check_circle</mat-icon>
+      </div>
+      <h3>Thank you for reaching out</h3>
+      <p>
+        We have received your project inquiry and logged it in our operations queue. A delivery
+        director will respond within one business day.
+      </p>
+      <button mat-stroked-button color="primary" type="button" (click)="startAnother()">
+        Submit another inquiry
+      </button>
+    </div>
+  } @else {
+    <form class="inquiry-form" [formGroup]="inquiryForm" (ngSubmit)="onSubmit()" novalidate>
+      <div class="inquiry-form__grid">
+        <mat-form-field appearance="outline">
+          <mat-label>Full name</mat-label>
+          <input matInput formControlName="fullName" autocomplete="name" />
+          @if (getError('fullName', 'Full name'); as msg) {
+            <mat-error>{{ msg }}</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Work email</mat-label>
+          <input matInput type="email" formControlName="email" autocomplete="email" />
+          @if (getError('email', 'Work email'); as msg) {
+            <mat-error>{{ msg }}</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Company</mat-label>
+          <input matInput formControlName="company" autocomplete="organization" />
+          @if (getError('company', 'Company'); as msg) {
+            <mat-error>{{ msg }}</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Phone (optional)</mat-label>
+          <input matInput type="tel" formControlName="phone" autocomplete="tel" />
+          @if (getError('phone', 'Phone'); as msg) {
+            <mat-error>{{ msg }}</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Service of interest</mat-label>
+          <mat-select formControlName="serviceInterest">
+            @for (service of serviceOptions(); track service) {
+              <mat-option [value]="service">{{ service }}</mat-option>
+            }
+          </mat-select>
+          @if (getError('serviceInterest', 'Service selection'); as msg) {
+            <mat-error>{{ msg }}</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Estimated budget</mat-label>
+          <mat-select formControlName="budgetRange">
+            @for (budget of budgetRanges; track budget) {
+              <mat-option [value]="budget">{{ budget }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      </div>
+
+      <mat-form-field appearance="outline" class="inquiry-form__full">
+        <mat-label>Tell us about your project</mat-label>
+        <textarea
+          matInput
+          rows="4"
+          formControlName="message"
+          placeholder="Goals, target timeline, and key technical requirements…"
+        ></textarea>
+        @if (getError('message', 'Project summary'); as msg) {
+          <mat-error>{{ msg }}</mat-error>
+        }
+      </mat-form-field>
+
+      <div class="inquiry-form__consent">
+        <mat-checkbox formControlName="consentAccepted">
+          I agree to be contacted about this project inquiry.
+        </mat-checkbox>
+        @if (getError('consentAccepted', 'Contact consent'); as msg) {
+          <p class="inquiry-form__consent-error" role="alert">{{ msg }}</p>
+        }
+      </div>
+
+      <div class="inquiry-form__actions">
+        <button
+          mat-flat-button
+          color="primary"
+          type="submit"
+          class="inquiry-form__submit"
+          [disabled]="inquiryForm.invalid || isSubmitting()"
+        >
+          @if (isSubmitting()) {
+            <span class="inquiry-form__btn-content">
+              <mat-spinner diameter="18" aria-label="Submitting inquiry"></mat-spinner>
+              <span>Sending…</span>
+            </span>
+          } @else {
+            <span class="inquiry-form__btn-content">
+              <mat-icon aria-hidden="true">send</mat-icon>
+              <span>Send Project Inquiry</span>
+            </span>
+          }
+        </button>
+      </div>
+    </form>
+  }
+</mat-card>

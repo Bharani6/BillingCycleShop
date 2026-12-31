@@ -1,0 +1,17 @@
+<mat-card class="stat-card" appearance="outlined">
+  <div class="stat-card__header">
+    <span class="stat-card__label">{{ stat().label }}</span>
+    <span class="stat-card__icon" [class]="'stat-card__icon--' + stat().accent">
+      <mat-icon aria-hidden="true">{{ stat().icon }}</mat-icon>
+    </span>
+  </div>
+  <strong class="stat-card__value">{{ stat().value }}</strong>
+  <span class="stat-card__delta" [class]="'stat-card__delta--' + stat().trend">
+    @if (stat().trend === 'up') {
+      <mat-icon aria-hidden="true">trending_up</mat-icon>
+    } @else if (stat().trend === 'down') {
+      <mat-icon aria-hidden="true">trending_down</mat-icon>
+    }
+    {{ stat().delta }}
+  </span>
+</mat-card>

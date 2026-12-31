@@ -1,0 +1,73 @@
+@use '../../../../../styles/variables' as vars;
+
+.users-card {
+  padding: var(--space-5);
+}
+
+.filters-row {
+  display: grid;
+  grid-template-columns: 1.8fr 1fr 1fr auto;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-5);
+
+  @include vars.down(vars.$bp-md) {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  @include vars.down(vars.$bp-sm) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.users-state {
+  padding-block: var(--space-4);
+}
+
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+
+  table {
+    width: 100%;
+    min-width: 720px;
+  }
+}
+
+.user-cell {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding-block: var(--space-2);
+
+  &__avatar {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: var(--radius-pill);
+    background: var(--color-primary-soft);
+    color: var(--color-primary);
+    font-size: var(--font-size-xs);
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  strong {
+    display: block;
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+  }
+
+  small {
+    display: block;
+    font-size: var(--font-size-xs);
+    color: var(--color-text-muted);
+  }
+}
+
+.actions-cell {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}

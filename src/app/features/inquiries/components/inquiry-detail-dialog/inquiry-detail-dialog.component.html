@@ -1,0 +1,47 @@
+<h2 mat-dialog-title>{{ inquiry.company }}</h2>
+
+<mat-dialog-content class="detail-body">
+  <dl class="detail-grid">
+    <div>
+      <dt>Contact</dt>
+      <dd>{{ inquiry.fullName }}</dd>
+    </div>
+    <div>
+      <dt>Email</dt>
+      <dd><a [href]="'mailto:' + inquiry.email">{{ inquiry.email }}</a></dd>
+    </div>
+    <div>
+      <dt>Service Interest</dt>
+      <dd>{{ inquiry.serviceInterest }}</dd>
+    </div>
+    <div>
+      <dt>Budget Range</dt>
+      <dd>{{ inquiry.budgetRange }}</dd>
+    </div>
+    @if (inquiry.phone) {
+      <div>
+        <dt>Phone</dt>
+        <dd>{{ inquiry.phone }}</dd>
+      </div>
+    }
+    <div>
+      <dt>Received</dt>
+      <dd>{{ inquiry.createdAt | date: 'medium' }}</dd>
+    </div>
+  </dl>
+
+  <mat-divider></mat-divider>
+
+  <section class="detail-message">
+    <h3>Project Summary</h3>
+    <p>{{ inquiry.message }}</p>
+  </section>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button type="button" mat-dialog-close>Close</button>
+  <a mat-flat-button color="primary" [href]="'mailto:' + inquiry.email">
+    <mat-icon aria-hidden="true">reply</mat-icon>
+    Reply by Email
+  </a>
+</mat-dialog-actions>
