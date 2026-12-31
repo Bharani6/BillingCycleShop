@@ -713,3 +713,134 @@
     grid-template-columns: repeat(2, 1fr);
   }
 }
+
+/* WhatsApp PDF-only modal */
+.wa-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: rgba(15, 23, 42, 0.52);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+
+.wa-modal {
+  width: 100%;
+  max-width: 460px;
+  background: #ffffff;
+  border-radius: 14px;
+  padding: 1.25rem;
+  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.28);
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.wa-modal-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.wa-modal-title {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: #163e64;
+}
+
+.wa-modal-sub {
+  font-size: 0.82rem;
+  color: #475569;
+  margin-top: 0.15rem;
+}
+
+.wa-modal-file {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: #f0f5fa;
+  border: 1px solid #cbd5e1;
+  border-radius: 9px;
+  padding: 0.6rem 0.75rem;
+  color: #b91c1c;
+
+  .wa-file-name {
+    flex: 1;
+    min-width: 0;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: #0f172a;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+.wa-re-dl {
+  border: none;
+  background: transparent;
+  color: #163e64;
+  font-size: 0.76rem;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.wa-modal-note {
+  font-size: 0.82rem;
+  color: #334155;
+  line-height: 1.45;
+}
+
+.wa-modal-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.btn-wa-link,
+.btn-wa-desktop {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  border-radius: 10px;
+  padding: 0.7rem 1rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.btn-wa-link {
+  background: #16a34a;
+  color: #ffffff;
+
+  &:hover {
+    background: #15803d;
+  }
+}
+
+.btn-wa-desktop {
+  background: #e6eef6;
+  color: #163e64;
+  border: 1px solid #b6cae0;
+
+  &:hover {
+    background: #d8e4f0;
+  }
+}
+
+.wa-modal-hint {
+  font-size: 0.76rem;
+  color: #475569;
+  line-height: 1.4;
+  background: #f8fafc;
+  padding: 0.6rem 0.75rem;
+  border-radius: 8px;
+}

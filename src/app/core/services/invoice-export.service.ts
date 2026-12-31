@@ -18,6 +18,11 @@ export class InvoiceExportService {
     return cleanPhone ? `https://wa.me/${cleanPhone}` : `https://wa.me/`;
   }
 
+  buildWhatsAppDesktopUrl(customerPhone: string): string {
+    const cleanPhone = sanitizeWhatsAppPhone(customerPhone);
+    return cleanPhone ? `whatsapp://send?phone=${cleanPhone}` : `whatsapp://`;
+  }
+
   async renderElementToCanvas(element: HTMLElement): Promise<HTMLCanvasElement> {
     const { default: html2canvas } = await import('html2canvas');
     // Clone off-screen at fixed A4-like pixel width so mobile zoom/scale doesn't distort output
@@ -42,6 +47,17 @@ export class InvoiceExportService {
       if (document.fonts && document.fonts.ready) {
         await document.fonts.ready;
       }
+      const images = Array.from(clone.querySelectorAll('img'));
+      await Promise.all(
+        images.map((img) =>
+          img.complete
+            ? Promise.resolve()
+            : new Promise<void>((resolve) => {
+                img.onload = () => resolve();
+                img.onerror = () => resolve();
+              }),
+        ),
+      );
       return await html2canvas(clone, {
         scale: 2.2,
         useCORS: true,
@@ -120,6 +136,15 @@ export class InvoiceExportService {
     }
   }
 
+  // Must be called synchronously inside a user click handler with an already-generated File
+  // so mobile/desktop browsers never reject navigator.share() with NotAllowedError.
+  sharePreparedPdfFile(file: File, title: string): Promise<void> {
+    return navigator.share({
+      title,
+      files: [file],
+    });
+  }
+
   async sharePdfWithSystemSheet(
     element: HTMLElement,
     fileName: string,
@@ -128,10 +153,7 @@ export class InvoiceExportService {
     if (!this.canShareFiles()) return false;
     const blob = await this.generatePdfBlob(element);
     const file = new File([blob], fileName, { type: 'application/pdf' });
-    await navigator.share({
-      title,
-      files: [file],
-    });
+    await this.sharePreparedPdfFile(file, title);
     return true;
   }
 

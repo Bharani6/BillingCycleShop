@@ -483,4 +483,67 @@
       </div>
     </section>
   </div>
+
+  <!-- WHATSAPP PDF-ONLY SHARE MODAL (popup-blocker & gesture safe) -->
+  @if (waReady(); as ready) {
+    <div class="wa-modal-backdrop no-print" (click)="closeWhatsAppModal()">
+      <div class="wa-modal" role="dialog" aria-modal="true" aria-labelledby="wa-modal-title" (click)="$event.stopPropagation()">
+        <div class="wa-modal-head">
+          <div>
+            <h2 id="wa-modal-title" class="wa-modal-title">PDF Ready for WhatsApp</h2>
+            <p class="wa-modal-sub">
+              <strong>{{ ready.invoiceNo }}</strong> &bull; {{ ready.customerName }} ({{ ready.customerPhone }})
+            </p>
+          </div>
+          <button type="button" class="toast-close" (click)="closeWhatsAppModal()" aria-label="Close">
+            <span class="material-icons">close</span>
+          </button>
+        </div>
+
+        <div class="wa-modal-file">
+          <span class="material-icons">picture_as_pdf</span>
+          <span class="wa-file-name">{{ ready.fileName }}</span>
+          <button type="button" class="wa-re-dl" (click)="onDownloadReadyPdfAgain()">
+            Download again
+          </button>
+        </div>
+
+        <p class="wa-modal-note">
+          <strong>Downloaded automatically.</strong> Only the PDF is shared (no text message).
+          Click below to open WhatsApp — browsers block automatic popup tabs and silent file uploads for security.
+        </p>
+
+        <div class="wa-modal-actions">
+          @if (ready.canDirectShare) {
+            <button type="button" class="btn-wa" (click)="onShareReadyPdfDirectly()">
+              <span class="material-icons">share</span>
+              Share PDF Directly to WhatsApp
+            </button>
+          }
+
+          <a
+            [href]="ready.waWebUrl"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn-wa-link"
+          >
+            <span class="material-icons">open_in_new</span>
+            Open WhatsApp Chat (Web / App)
+          </a>
+
+          <a
+            [href]="ready.waDesktopUrl"
+            class="btn-wa-desktop"
+          >
+            <span class="material-icons">laptop</span>
+            Open WhatsApp Desktop App
+          </a>
+        </div>
+
+        <p class="wa-modal-hint">
+          In WhatsApp (logged into <strong>{{ settings().ownerWhatsApp }}</strong>), click the paperclip / attach icon (or drag the downloaded PDF) and press Send.
+        </p>
+      </div>
+    </div>
+  }
 </div>

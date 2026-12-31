@@ -10,6 +10,7 @@ import {
   signal,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 import { BillingStoreService } from '../../core/services/billing-store.service';
 import { InvoiceExportService } from '../../core/services/invoice-export.service';
@@ -26,6 +27,17 @@ interface ToastBanner {
   text: string;
 }
 
+interface WhatsAppReadyState {
+  file: File;
+  fileName: string;
+  customerPhone: string;
+  customerName: string;
+  invoiceNo: string;
+  waWebUrl: string;
+  waDesktopUrl: SafeUrl;
+  canDirectShare: boolean;
+}
+
 @Component({
   selector: 'app-billing-editor',
   standalone: true,
@@ -37,6 +49,7 @@ interface ToastBanner {
 export class BillingEditorComponent implements AfterViewInit, OnDestroy {
   readonly store = inject(BillingStoreService);
   private readonly exporter = inject(InvoiceExportService);
+  private readonly sanitizer = inject(DomSanitizer);
 
   @ViewChild('previewViewport') previewViewport?: ElementRef<HTMLDivElement>;
   @ViewChild('invoiceSheetHost') invoiceSheetHost?: ElementRef<HTMLDivElement>;
@@ -54,6 +67,7 @@ export class BillingEditorComponent implements AfterViewInit, OnDestroy {
   readonly isBusy = signal<boolean>(false);
   readonly busyLabel = signal<string>('');
   readonly toast = signal<ToastBanner | null>(null);
+  readonly waReady = signal<WhatsAppReadyState | null>(null);
   readonly previewScale = signal<number>(0.78);
   readonly showNativeShare = computed(() => this.exporter.canShareFiles());
 
@@ -206,7 +220,6 @@ export class BillingEditorComponent implements AfterViewInit, OnDestroy {
   }
 
   async onSendWhatsApp(): Promise<void> {
-    const inv = this.draft();
     if (!this.isCustomerPhoneValid()) {
       this.showToast('warning', 'Please enter a valid 10-digit customer mobile number first.');
       return;
@@ -218,55 +231,56 @@ export class BillingEditorComponent implements AfterViewInit, OnDestroy {
     await this.runExport('Preparing PDF for WhatsApp...', async () => {
       const saved = this.store.saveCurrentDraft();
       const fileName = this.exporter.buildFileName(saved.invoiceNo, saved.customerName, 'pdf');
+      const blob = await this.exporter.generatePdfBlob(sheetEl);
+      const file = new File([blob], fileName, { type: 'application/pdf' });
 
-      // Prefer native PDF-only share sheet on mobile/supported browsers (no text message)
-      if (this.exporter.canShareFiles()) {
-        try {
-          const shared = await this.exporter.sharePdfWithSystemSheet(
-            sheetEl,
-            fileName,
-            `${this.settings().shopName} — ${saved.invoiceNo}`,
-          );
-          if (shared) {
-            this.showToast('success', `Shared PDF "${fileName}" (PDF only, no message).`);
-            return;
-          }
-        } catch (err) {
-          // If the user cancelled the share sheet, stop cleanly without opening a tab
-          if (err instanceof DOMException && err.name === 'AbortError') {
-            return;
-          }
-        }
-      }
+      // Download the PDF immediately so it's ready to drag/attach in WhatsApp
+      this.exporter.triggerDownload(blob, fileName);
 
-      // Desktop fallback: download PDF only & open clean WhatsApp chat with no text message
-      await this.exporter.downloadPdf(sheetEl, fileName);
-      this.exporter.openWhatsAppChat(saved.customerMobile);
-
-      this.showToast(
-        'success',
-        `Downloaded "${fileName}" & opened blank WhatsApp chat for ${saved.customerMobile}. Attach the PDF only and send from ${this.settings().ownerWhatsApp}.`,
-        9000,
-      );
+      // Show a popup-safe, user-gesture-safe WhatsApp panel with direct anchor links
+      // and a synchronous Share PDF button (no await before navigator.share or wa.me).
+      this.waReady.set({
+        file,
+        fileName,
+        customerPhone: saved.customerMobile,
+        customerName: saved.customerName || 'Customer',
+        invoiceNo: saved.invoiceNo,
+        waWebUrl: this.exporter.buildWhatsAppUrl(saved.customerMobile),
+        waDesktopUrl: this.sanitizer.bypassSecurityTrustUrl(
+          this.exporter.buildWhatsAppDesktopUrl(saved.customerMobile),
+        ),
+        canDirectShare: this.exporter.canShareFiles(),
+      });
     });
   }
 
-  async onNativeSharePdf(): Promise<void> {
-    const sheetEl = this.getSheetElement();
-    if (!sheetEl) return;
+  onShareReadyPdfDirectly(): void {
+    const state = this.waReady();
+    if (!state) return;
+    // Called synchronously inside the click handler so mobile/desktop Share Sheet never blocks it
+    this.exporter
+      .sharePreparedPdfFile(state.file, `${this.settings().shopName} — ${state.invoiceNo}`)
+      .then(() => {
+        this.showToast('success', `Shared PDF "${state.fileName}" (PDF only, no message).`);
+        this.waReady.set(null);
+      })
+      .catch((err) => {
+        if (err instanceof DOMException && err.name === 'AbortError') return;
+        this.showToast(
+          'info',
+          'Your browser could not open the share sheet. Click "Open WhatsApp Chat" below and attach the downloaded PDF.',
+        );
+      });
+  }
 
-    await this.runExport('Preparing PDF Share...', async () => {
-      const saved = this.store.saveCurrentDraft();
-      const fileName = this.exporter.buildFileName(saved.invoiceNo, saved.customerName, 'pdf');
-      const shared = await this.exporter.sharePdfWithSystemSheet(
-        sheetEl,
-        fileName,
-        `${this.settings().shopName} — ${saved.invoiceNo}`,
-      );
-      if (!shared) {
-        this.showToast('info', 'Direct file sharing is not supported in this browser. Use "Send PDF on WhatsApp" instead.');
-      }
-    });
+  onDownloadReadyPdfAgain(): void {
+    const state = this.waReady();
+    if (!state) return;
+    this.exporter.triggerDownload(state.file, state.fileName);
+  }
+
+  closeWhatsAppModal(): void {
+    this.waReady.set(null);
   }
 
   dismissToast(): void {
