@@ -271,19 +271,23 @@ export class BillingStoreService {
         ...parsed,
         terms: Array.isArray(parsed.terms) ? parsed.terms : [...DEFAULT_SHOP_SETTINGS.terms],
       };
-      // Migrate previous default owner phone/WhatsApp number if still saved locally
-      const oldPhone = '8610484317';
-      const oldPhoneSpaced = '86104 84317';
+      // Migrate previous default owner phone/WhatsApp numbers if still saved locally
+      const oldNumbers: Array<{ compact: string; spaced: string }> = [
+        { compact: '8610484317', spaced: '86104 84317' },
+        { compact: '9994837179', spaced: '99948 37179' },
+      ];
       let migrated = false;
-      if (merged.phones.includes(oldPhone)) {
-        merged.phones = merged.phones.replace(oldPhone, '9994837179');
-        migrated = true;
-      }
-      if (merged.ownerWhatsApp.replace(/\s+/g, '').includes(oldPhone)) {
-        merged.ownerWhatsApp = merged.ownerWhatsApp
-          .replace(oldPhoneSpaced, '99948 37179')
-          .replace(oldPhone, '9994837179');
-        migrated = true;
+      for (const old of oldNumbers) {
+        if (merged.phones.includes(old.compact)) {
+          merged.phones = merged.phones.replace(old.compact, '9498034960');
+          migrated = true;
+        }
+        if (merged.ownerWhatsApp.replace(/\s+/g, '').includes(old.compact)) {
+          merged.ownerWhatsApp = merged.ownerWhatsApp
+            .replace(old.spaced, '94980 34960')
+            .replace(old.compact, '9498034960');
+          migrated = true;
+        }
       }
       if (migrated) {
         this.persistSettings(merged);

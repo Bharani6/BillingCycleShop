@@ -26,6 +26,52 @@
     </div>
   }
 
+  <!-- WhatsApp Direct Send Connection -->
+  <section class="settings-card wa-status-card">
+    <div class="wa-status-row">
+      <div>
+        <h2 class="card-heading" style="margin-bottom: 0.35rem; border: none; padding: 0;">
+          WhatsApp Direct PDF Sender
+        </h2>
+        @if (waApi.state().connected) {
+          <p class="wa-desc wa-ok">
+            Connected as <strong>{{ waApi.state().user?.phone }}</strong> ({{ waApi.state().user?.name }}).
+            Clicking <strong>Send PDF on WhatsApp</strong> delivers PDFs automatically with zero downloads.
+          </p>
+        } @else if (waApi.state().status === 'qr') {
+          <p class="wa-desc">
+            Scan this QR code once from WhatsApp (<strong>{{ form.ownerWhatsApp }}</strong>) &rarr; Linked Devices &rarr; Link a Device.
+          </p>
+        } @else if (waApi.state().status === 'offline') {
+          <p class="wa-desc wa-warn">
+            Local WhatsApp server is not running. Start it with <code>npm run whatsapp-server</code>.
+          </p>
+        } @else {
+          <p class="wa-desc">Connecting to WhatsApp...</p>
+        }
+      </div>
+
+      <div class="wa-card-btns">
+        <button type="button" class="btn-outline" (click)="waApi.refreshStatus()">
+          <span class="material-icons">refresh</span>
+          Refresh
+        </button>
+        @if (waApi.state().connected) {
+          <button type="button" class="btn-outline" (click)="disconnectWhatsApp()">
+            <span class="material-icons">logout</span>
+            Unlink
+          </button>
+        }
+      </div>
+    </div>
+
+    @if (!waApi.state().connected && waApi.state().qrDataUrl; as qrUrl) {
+      <div class="settings-qr-wrap">
+        <img [src]="qrUrl" alt="Scan QR code to link WhatsApp" class="settings-qr-img" />
+      </div>
+    }
+  </section>
+
   <div class="settings-grid">
     <!-- Shop Identity -->
     <section class="settings-card">

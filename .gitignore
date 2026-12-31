@@ -42,3 +42,7 @@ __screenshots__/
 # System files
 .DS_Store
 Thumbs.db
+
+# Local WhatsApp Linked-Device server (keep secrets/session out of git)
+/whatsapp-server/node_modules
+/whatsapp-server/auth_info

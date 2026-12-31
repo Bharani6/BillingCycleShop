@@ -4,8 +4,8 @@ import { getTodayIso } from '../../shared/utils/indian-format';
 export const DEFAULT_SHOP_SETTINGS: ShopSettings = {
   shopName: 'SATHYA CYCLE MART',
   address: 'No.1-D.D.D.C Building, Pennagaram Road, Near Indian Bank, Dharmapuri - 636701, Tamil Nadu',
-  phones: '+91-9442852720, +91-9994837179',
-  ownerWhatsApp: '+91 99948 37179',
+  phones: '+91-9442852720, +91-9498034960',
+  ownerWhatsApp: '+91 94980 34960',
   email: 'sathyacyclemart@gmail.com',
   taglineBar:
     'Walker | Tri-Cycle | Lady Bird | Battery Bikes | Battery Cars | Scooter | Gear Fat Bike | Kids Bicycle | Spare Parts',

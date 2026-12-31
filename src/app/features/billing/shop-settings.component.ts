@@ -1,6 +1,7 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnDestroy, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { BillingStoreService } from '../../core/services/billing-store.service';
+import { WhatsAppApiService } from '../../core/services/whatsapp-api.service';
 import { PaymentModeOption, ShopSettings } from '../../core/models/billing.model';
 
 @Component({
@@ -11,8 +12,10 @@ import { PaymentModeOption, ShopSettings } from '../../core/models/billing.model
   styleUrl: './shop-settings.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class ShopSettingsComponent {
+export class ShopSettingsComponent implements OnInit, OnDestroy {
   private readonly store = inject(BillingStoreService);
+  readonly waApi = inject(WhatsAppApiService);
+  private pollTimer?: ReturnType<typeof setInterval>;
 
   readonly paymentModes: PaymentModeOption[] = [
     'Cash/UPI',
@@ -25,6 +28,26 @@ export class ShopSettingsComponent {
   readonly savedNotice = signal(false);
   form: ShopSettings = this.cloneSettings();
   termsText = this.form.terms.join('\n');
+
+  ngOnInit(): void {
+    void this.waApi.refreshStatus();
+    this.pollTimer = setInterval(() => {
+      if (!this.waApi.state().connected) {
+        void this.waApi.refreshStatus();
+      }
+    }, 3000);
+  }
+
+  ngOnDestroy(): void {
+    if (this.pollTimer) clearInterval(this.pollTimer);
+  }
+
+  async disconnectWhatsApp(): Promise<void> {
+    if (!window.confirm('Unlink WhatsApp from this billing desk? You can scan a new QR anytime.')) {
+      return;
+    }
+    await this.waApi.logout();
+  }
 
   save(): void {
     const terms = this.termsText
