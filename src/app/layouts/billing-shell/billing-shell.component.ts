@@ -1,7 +1,6 @@
-import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { BillingStoreService } from '../../core/services/billing-store.service';
-import { WhatsAppApiService } from '../../core/services/whatsapp-api.service';
 
 @Component({
   selector: 'app-billing-shell',
@@ -60,23 +59,11 @@ import { WhatsAppApiService } from '../../core/services/whatsapp-api.service';
             </a>
           </nav>
 
-          <a
-            routerLink="/settings"
-            class="owner-wa-chip"
-            [class.wa-offline]="!waApi.state().connected"
-            title="WhatsApp connection status"
-          >
+          <div class="owner-wa-chip" title="Owner WhatsApp sender number">
             <span class="wa-dot" aria-hidden="true"></span>
-            @if (waApi.state().connected) {
-              <span class="wa-label">Connected:</span>
-              <span class="wa-num">{{ waApi.state().user?.phone || store.settings().ownerWhatsApp }}</span>
-            } @else if (waApi.state().status === 'qr') {
-              <span class="wa-num">Scan QR to Link WhatsApp</span>
-            } @else {
-              <span class="wa-label">WhatsApp:</span>
-              <span class="wa-num">{{ store.settings().ownerWhatsApp }}</span>
-            }
-          </a>
+            <span class="wa-label">WhatsApp:</span>
+            <span class="wa-num">{{ store.settings().ownerWhatsApp }}</span>
+          </div>
         </div>
       </header>
 
@@ -243,21 +230,6 @@ import { WhatsAppApiService } from '../../core/services/whatsapp-api.service';
         color: #bbf7d0;
       }
 
-      .owner-wa-chip.wa-offline {
-        background: rgba(251, 191, 36, 0.16);
-        border-color: rgba(251, 191, 36, 0.45);
-        color: #fef3c7;
-
-        .wa-dot {
-          background: #fbbf24;
-          box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.25);
-        }
-
-        .wa-label {
-          color: #fde68a;
-        }
-      }
-
       .shell-main {
         flex: 1;
         width: 100%;
@@ -291,11 +263,6 @@ import { WhatsAppApiService } from '../../core/services/whatsapp-api.service';
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class BillingShellComponent implements OnInit {
+export class BillingShellComponent {
   readonly store = inject(BillingStoreService);
-  readonly waApi = inject(WhatsAppApiService);
-
-  ngOnInit(): void {
-    void this.waApi.refreshStatus();
-  }
 }

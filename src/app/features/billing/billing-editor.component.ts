@@ -13,7 +13,6 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { BillingStoreService } from '../../core/services/billing-store.service';
 import { InvoiceExportService } from '../../core/services/invoice-export.service';
-import { WhatsAppApiService } from '../../core/services/whatsapp-api.service';
 import { InvoiceItem, PaymentModeOption } from '../../core/models/billing.model';
 import { InvoiceSheetComponent } from '../../shared/components/invoice-sheet/invoice-sheet.component';
 import {
@@ -27,13 +26,6 @@ interface ToastBanner {
   text: string;
 }
 
-interface PendingWhatsAppSend {
-  blob: Blob;
-  fileName: string;
-  customerPhone: string;
-  invoiceNo: string;
-}
-
 @Component({
   selector: 'app-billing-editor',
   standalone: true,
@@ -44,7 +36,6 @@ interface PendingWhatsAppSend {
 })
 export class BillingEditorComponent implements AfterViewInit, OnDestroy {
   readonly store = inject(BillingStoreService);
-  readonly waApi = inject(WhatsAppApiService);
   private readonly exporter = inject(InvoiceExportService);
 
   @ViewChild('previewViewport') previewViewport?: ElementRef<HTMLDivElement>;
@@ -63,7 +54,6 @@ export class BillingEditorComponent implements AfterViewInit, OnDestroy {
   readonly isBusy = signal<boolean>(false);
   readonly busyLabel = signal<string>('');
   readonly toast = signal<ToastBanner | null>(null);
-  readonly showQrModal = signal<boolean>(false);
   readonly previewScale = signal<number>(0.78);
 
   readonly draft = this.store.draft;
@@ -80,18 +70,14 @@ export class BillingEditorComponent implements AfterViewInit, OnDestroy {
 
   private resizeObserver?: ResizeObserver;
   private toastTimer?: ReturnType<typeof setTimeout>;
-  private qrPollTimer?: ReturnType<typeof setInterval>;
-  private pendingSend: PendingWhatsAppSend | null = null;
 
   ngAfterViewInit(): void {
     this.observePreviewWidth();
-    void this.waApi.refreshStatus();
   }
 
   ngOnDestroy(): void {
     this.resizeObserver?.disconnect();
     if (this.toastTimer) clearTimeout(this.toastTimer);
-    this.stopQrPolling();
   }
 
   private observePreviewWidth(): void {
@@ -218,113 +204,19 @@ export class BillingEditorComponent implements AfterViewInit, OnDestroy {
     });
   }
 
-  async onSendWhatsApp(): Promise<void> {
+  onSendWhatsApp(): void {
     if (!this.isCustomerPhoneValid()) {
       this.showToast('warning', 'Please enter a valid 10-digit customer mobile number first.');
       return;
     }
 
-    const sheetEl = this.getSheetElement();
-    if (!sheetEl) return;
-
-    await this.runExport('Sending PDF on WhatsApp...', async () => {
-      const saved = this.store.saveCurrentDraft();
-      const fileName = this.exporter.buildFileName(saved.invoiceNo, saved.customerName, 'pdf');
-      const blob = await this.exporter.generatePdfBlob(sheetEl);
-
-      // Check WhatsApp server connection
-      const status = await this.waApi.refreshStatus();
-      if (status.status === 'offline') {
-        this.showToast(
-          'warning',
-          'WhatsApp server is not running. Start it with "npm run whatsapp-server" and click again.',
-          7000,
-        );
-        return;
-      }
-
-      if (!status.connected) {
-        // Show minimal QR popup once; PDF sends automatically the moment it connects!
-        this.pendingSend = {
-          blob,
-          fileName,
-          customerPhone: saved.customerMobile,
-          invoiceNo: saved.invoiceNo,
-        };
-        this.showQrModal.set(true);
-        this.startQrPolling();
-        return;
-      }
-
-      const res = await this.waApi.sendPdf(saved.customerMobile, fileName, blob);
-      if (res.ok) {
-        this.showToast(
-          'success',
-          `PDF sent directly to ${res.phone || saved.customerMobile} on WhatsApp!`,
-          6000,
-        );
-      } else if (res.needsLink) {
-        this.pendingSend = {
-          blob,
-          fileName,
-          customerPhone: saved.customerMobile,
-          invoiceNo: saved.invoiceNo,
-        };
-        this.showQrModal.set(true);
-        this.startQrPolling();
-      } else {
-        this.showToast('warning', res.error || 'Could not send PDF on WhatsApp.');
-      }
-    });
-  }
-
-  closeQrModal(): void {
-    this.showQrModal.set(false);
-    this.pendingSend = null;
-    this.stopQrPolling();
-  }
-
-  private startQrPolling(): void {
-    this.stopQrPolling();
-    this.qrPollTimer = setInterval(async () => {
-      const status = await this.waApi.refreshStatus();
-      if (status.connected) {
-        this.stopQrPolling();
-        this.showQrModal.set(false);
-        const pending = this.pendingSend;
-        this.pendingSend = null;
-        if (pending) {
-          this.isBusy.set(true);
-          this.busyLabel.set('Sending PDF on WhatsApp...');
-          try {
-            const res = await this.waApi.sendPdf(
-              pending.customerPhone,
-              pending.fileName,
-              pending.blob,
-            );
-            if (res.ok) {
-              this.showToast(
-                'success',
-                `WhatsApp linked & PDF sent directly to ${res.phone || pending.customerPhone}!`,
-                6000,
-              );
-            } else {
-              this.showToast('warning', res.error || 'Linked, but failed to send PDF.');
-            }
-          } finally {
-            this.isBusy.set(false);
-            this.busyLabel.set('');
-          }
-        }
-      }
-    }, 2000);
-  }
-
-  private stopQrPolling(): void {
-    if (this.qrPollTimer) {
-      clearInterval(this.qrPollTimer);
-      this.qrPollTimer = undefined;
-    }
+    const saved = this.store.saveCurrentDraft();
+    this.exporter.openWhatsAppChat(saved.customerMobile);
+    this.showToast(
+      'success',
+      `Opened WhatsApp chat for ${saved.customerMobile}. Use the PDF button if you want to save and attach it.`,
+      5500,
+    );
   }
 
   dismissToast(): void {

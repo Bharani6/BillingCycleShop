@@ -408,7 +408,7 @@
           @if (isBusy()) {
             {{ busyLabel() }}
           } @else {
-            Send PDF on WhatsApp
+            Open WhatsApp Chat
           }
         </button>
 
@@ -432,7 +432,7 @@
         </div>
 
         <p class="wa-helper-note">
-          Sends the invoice <strong>PDF only</strong> directly to the customer's WhatsApp from <strong>{{ settings().ownerWhatsApp }}</strong> (no download, no text message).
+          Opens the customer's WhatsApp chat directly with no text message and no auto-download. Sender number: <strong>{{ settings().ownerWhatsApp }}</strong>.
           <a routerLink="/settings" class="inline-link">Change shop details</a>
         </p>
       </div>
@@ -482,33 +482,4 @@
       </div>
     </section>
   </div>
-
-  <!-- MINIMAL ONE-TIME QR LINK POPUP (only shown if WhatsApp isn't linked yet) -->
-  @if (showQrModal()) {
-    <div class="wa-modal-backdrop no-print" (click)="closeQrModal()">
-      <div class="wa-modal qr-modal" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
-        <div class="wa-modal-head">
-          <div>
-            <h2 class="wa-modal-title">Link WhatsApp Once</h2>
-            <p class="wa-modal-sub">Scan with <strong>{{ settings().ownerWhatsApp }}</strong> — PDF sends automatically after scan.</p>
-          </div>
-          <button type="button" class="toast-close" (click)="closeQrModal()" aria-label="Close">
-            <span class="material-icons">close</span>
-          </button>
-        </div>
-
-        <div class="qr-box">
-          @if (waApi.state().qrDataUrl; as qrUrl) {
-            <img [src]="qrUrl" alt="Scan QR code with WhatsApp" class="qr-image" />
-          } @else {
-            <div class="qr-loading">Generating QR code...</div>
-          }
-        </div>
-
-        <p class="wa-modal-hint">
-          Open WhatsApp on your phone &rarr; <strong>Linked Devices</strong> &rarr; <strong>Link a Device</strong> &rarr; scan this QR code.
-        </p>
-      </div>
-    </div>
-  }
 </div>
