@@ -26,6 +26,12 @@ interface ToastBanner {
   text: string;
 }
 
+interface PendingSharePayload {
+  file: File;
+  title: string;
+  customerMobile: string;
+}
+
 @Component({
   selector: 'app-billing-editor',
   standalone: true,
@@ -55,6 +61,7 @@ export class BillingEditorComponent implements AfterViewInit, OnDestroy {
   readonly busyLabel = signal<string>('');
   readonly toast = signal<ToastBanner | null>(null);
   readonly showValidation = signal<boolean>(false);
+  readonly pendingShare = signal<PendingSharePayload | null>(null);
   readonly previewScale = signal<number>(0.78);
 
   readonly draft = this.store.draft;
@@ -281,6 +288,7 @@ export class BillingEditorComponent implements AfterViewInit, OnDestroy {
       return;
     }
     this.showValidation.set(false);
+    this.pendingShare.set(null);
     const message = this.exporter.buildWhatsAppThankYouMessage(
       result.invoice.customerName,
       this.settings().shopName,
@@ -288,9 +296,84 @@ export class BillingEditorComponent implements AfterViewInit, OnDestroy {
     this.exporter.openWhatsAppChat(result.invoice.customerMobile, message);
     this.showToast(
       'success',
-      `Opened WhatsApp chat for ${result.invoice.customerMobile} with the thank-you & review message. Use the PDF button if you want to save and attach the invoice.`,
+      `Opened WhatsApp chat for ${result.invoice.customerMobile} with the thank-you & review message.`,
       6000,
     );
+  }
+
+  async onSharePdfWithMessage(): Promise<void> {
+    const sheetEl = this.getSheetElement();
+    if (!sheetEl) return;
+
+    await this.runExport('Preparing PDF to share...', async () => {
+      const result = this.store.saveCurrentDraft();
+      if (!result.ok) {
+        this.showValidation.set(true);
+        this.showToast('warning', result.error, 6000);
+        return;
+      }
+      this.showValidation.set(false);
+
+      const fileName = this.exporter.buildFileName(
+        result.invoice.invoiceNo,
+        result.invoice.customerName,
+        'pdf',
+      );
+      const title = `${this.settings().shopName} — ${result.invoice.invoiceNo}`;
+      const blob = await this.exporter.generatePdfBlob(sheetEl);
+      const file = new File([blob], fileName, { type: 'application/pdf' });
+
+      if (this.exporter.canShareFiles()) {
+        try {
+          await this.exporter.sharePreparedPdfFile(file, title);
+          this.pendingShare.set(null);
+          this.showToast('success', `Shared PDF ${fileName}.`);
+          return;
+        } catch (err) {
+          if (err instanceof DOMException && err.name === 'AbortError') {
+            return;
+          }
+          // Browser expired click gesture during PDF rendering — expose synchronous 1-tap button.
+          this.pendingShare.set({
+            file,
+            title,
+            customerMobile: result.invoice.customerMobile,
+          });
+          this.showToast('info', 'PDF ready! Tap "Tap to Share PDF in WhatsApp" below.', 6000);
+          return;
+        }
+      }
+
+      // Desktop browsers without file Share Sheet: download PDF so owner can attach in WhatsApp.
+      this.exporter.triggerDownload(blob, fileName);
+      this.showToast(
+        'info',
+        `Downloaded ${fileName}. Attach this PDF in WhatsApp.`,
+        7000,
+      );
+    });
+  }
+
+  onConfirmPendingShare(): void {
+    const payload = this.pendingShare();
+    if (!payload) return;
+    // Called synchronously inside click handler so mobile/OS Share Sheet opens immediately.
+    this.exporter
+      .sharePreparedPdfFile(payload.file, payload.title)
+      .then(() => {
+        this.pendingShare.set(null);
+        this.showToast('success', `Shared PDF ${payload.file.name}.`);
+      })
+      .catch((err) => {
+        if (err instanceof DOMException && err.name === 'AbortError') return;
+        this.exporter.triggerDownload(payload.file, payload.file.name);
+        this.pendingShare.set(null);
+        this.showToast(
+          'info',
+          `Downloaded ${payload.file.name}. Attach it in WhatsApp.`,
+          6500,
+        );
+      });
   }
 
   dismissToast(): void {

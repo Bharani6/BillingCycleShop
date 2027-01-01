@@ -302,6 +302,18 @@
           }
         </button>
 
+        @if (pendingShare()) {
+        <button type="button" class="btn-secondary" (click)="onConfirmPendingShare()">
+          <span class="material-icons">share</span>
+          Tap to Share PDF in WhatsApp
+        </button>
+        } @else {
+        <button type="button" class="btn-secondary" [disabled]="isBusy()" (click)="onSharePdfWithMessage()">
+          <span class="material-icons">share</span>
+          Share PDF
+        </button>
+        }
+
         <div class="secondary-actions">
           <button type="button" class="btn-outline" [disabled]="isBusy()" (click)="onSaveInvoice()">
             <span class="material-icons">save</span>
@@ -322,8 +334,9 @@
         </div>
 
         <p class="wa-helper-note">
-          Opens the customer's WhatsApp chat with your thank-you &amp; Google review message pre-filled (no auto-download). Sender number:
-          <strong>{{ settings().ownerWhatsApp }}</strong>.
+          <strong>Open WhatsApp Chat</strong> opens the customer's number with your thank-you &amp; review message.
+          <strong>Share PDF</strong> shares the invoice PDF only (no message repeated).
+          Sender: <strong>{{ settings().ownerWhatsApp }}</strong>.
           <a routerLink="/settings" class="inline-link">Change details</a>
         </p>
       </div>

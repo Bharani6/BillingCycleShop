@@ -159,9 +159,10 @@ export class InvoiceExportService {
 
   // Must be called synchronously inside a user click handler with an already-generated File
   // so mobile/desktop browsers never reject navigator.share() with NotAllowedError.
-  sharePreparedPdfFile(file: File, title: string): Promise<void> {
+  sharePreparedPdfFile(file: File, title: string, text?: string): Promise<void> {
     return navigator.share({
       title,
+      ...(text ? { text } : {}),
       files: [file],
     });
   }
@@ -170,11 +171,12 @@ export class InvoiceExportService {
     element: HTMLElement,
     fileName: string,
     title: string,
+    text?: string,
   ): Promise<boolean> {
     if (!this.canShareFiles()) return false;
     const blob = await this.generatePdfBlob(element);
     const file = new File([blob], fileName, { type: 'application/pdf' });
-    await this.sharePreparedPdfFile(file, title);
+    await this.sharePreparedPdfFile(file, title, text);
     return true;
   }
 
