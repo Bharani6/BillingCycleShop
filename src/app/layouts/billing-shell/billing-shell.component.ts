@@ -11,26 +11,8 @@ import { BillingStoreService } from '../../core/services/billing-store.service';
       <header class="topbar no-print">
         <div class="topbar-inner">
           <a routerLink="/" class="brand">
-            <span class="brand-icon" aria-hidden="true">
-              <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <circle cx="50" cy="50" r="46" stroke="currentColor" stroke-width="5" />
-                <circle cx="55.5" cy="24.5" r="6" fill="currentColor" />
-                <path
-                  d="M36 45 L47 34 L57 38 L66 43"
-                  stroke="currentColor"
-                  stroke-width="6.5"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                />
-                <circle cx="30" cy="67" r="14" stroke="currentColor" stroke-width="4.5" />
-                <circle cx="71" cy="67" r="14" stroke="currentColor" stroke-width="4.5" />
-                <path
-                  d="M30 67 L46 67 L59 49 L39 50 Z"
-                  stroke="currentColor"
-                  stroke-width="4"
-                  stroke-linejoin="round"
-                />
-              </svg>
+            <span class="brand-icon">
+              <img src="images/shop-logo.png" alt="Sathya Cycle Mart logo" class="brand-logo-img" />
             </span>
             <span class="brand-text">
               <span class="brand-name">{{ store.settings().shopName }}</span>
@@ -111,20 +93,23 @@ import { BillingStoreService } from '../../core/services/billing-store.service';
       }
 
       .brand-icon {
-        width: 38px;
-        height: 38px;
+        width: 40px;
+        height: 40px;
         display: flex;
         align-items: center;
         justify-content: center;
-        background: rgba(255, 255, 255, 0.12);
+        background: #ffffff;
         border-radius: 50%;
         padding: 3px;
+        overflow: hidden;
         flex-shrink: 0;
+      }
 
-        svg {
-          width: 100%;
-          height: 100%;
-        }
+      .brand-logo-img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        display: block;
       }
 
       .brand-text {

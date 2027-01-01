@@ -378,18 +378,18 @@ export class BillingStoreService {
       // Migrate previous default owner phone/WhatsApp numbers if still saved locally
       const oldNumbers: Array<{ compact: string; spaced: string }> = [
         { compact: '8610484317', spaced: '86104 84317' },
-        { compact: '9994837179', spaced: '99948 37179' },
+        { compact: '9498034960', spaced: '94980 34960' },
       ];
       let migrated = false;
       for (const old of oldNumbers) {
         if (merged.phones.includes(old.compact)) {
-          merged.phones = merged.phones.replace(old.compact, '9498034960');
+          merged.phones = merged.phones.replace(old.compact, '9994837179');
           migrated = true;
         }
         if (merged.ownerWhatsApp.replace(/\s+/g, '').includes(old.compact)) {
           merged.ownerWhatsApp = merged.ownerWhatsApp
-            .replace(old.spaced, '94980 34960')
-            .replace(old.compact, '9498034960');
+            .replace(old.spaced, '99948 37179')
+            .replace(old.compact, '9994837179');
           migrated = true;
         }
       }

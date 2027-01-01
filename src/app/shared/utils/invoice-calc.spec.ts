@@ -79,7 +79,7 @@ describe('Sathya Cycle Mart invoice calculations', () => {
     );
     expect(formatDisplayDate('2025-12-31')).toBe('31-12-2025');
     expect(sanitizeWhatsAppPhone('98765 43210')).toBe('919876543210');
-    expect(sanitizeWhatsAppPhone('+91 94980 34960')).toBe('919498034960');
+    expect(sanitizeWhatsAppPhone('+91 99948 37179')).toBe('919994837179');
     expect(sanitizeWhatsAppPhone('09876543210')).toBe('919876543210');
   });
 
