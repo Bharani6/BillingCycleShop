@@ -187,14 +187,18 @@ export class BillingEditorComponent implements AfterViewInit, OnDestroy {
   }
 
   onSaveInvoice(): void {
-    const saved = this.store.saveCurrentDraft();
-    this.showToast('success', `Saved invoice ${saved.invoiceNo} in invoice history.`);
+    const result = this.store.saveCurrentDraft();
+    if (!result.ok) {
+      this.showToast('warning', result.error, 6000);
+      return;
+    }
+    this.showToast('success', `Saved invoice ${result.invoice.invoiceNo} in invoice history.`);
   }
 
   onNewBill(): void {
     this.store.startNewInvoice();
     this.expandedTaxItems.set(new Set());
-    this.showToast('info', `Started new invoice ${this.draft().invoiceNo}.`);
+    this.showToast('info', `Ready for invoice ${this.draft().invoiceNo}.`);
   }
 
   onLoadSample(): void {
@@ -203,7 +207,11 @@ export class BillingEditorComponent implements AfterViewInit, OnDestroy {
   }
 
   onPrint(): void {
-    this.store.saveCurrentDraft();
+    const result = this.store.saveCurrentDraft();
+    if (!result.ok) {
+      this.showToast('warning', result.error, 6000);
+      return;
+    }
     this.exporter.printCurrentInvoice();
   }
 
@@ -211,8 +219,16 @@ export class BillingEditorComponent implements AfterViewInit, OnDestroy {
     const sheetEl = this.getSheetElement();
     if (!sheetEl) return;
     await this.runExport('Generating PDF...', async () => {
-      const saved = this.store.saveCurrentDraft();
-      const fileName = this.exporter.buildFileName(saved.invoiceNo, saved.customerName, 'pdf');
+      const result = this.store.saveCurrentDraft();
+      if (!result.ok) {
+        this.showToast('warning', result.error, 6000);
+        return;
+      }
+      const fileName = this.exporter.buildFileName(
+        result.invoice.invoiceNo,
+        result.invoice.customerName,
+        'pdf',
+      );
       await this.exporter.downloadPdf(sheetEl, fileName);
       this.showToast('success', `Downloaded ${fileName} (saved in Invoices).`);
     });
@@ -222,8 +238,16 @@ export class BillingEditorComponent implements AfterViewInit, OnDestroy {
     const sheetEl = this.getSheetElement();
     if (!sheetEl) return;
     await this.runExport('Generating Image...', async () => {
-      const saved = this.store.saveCurrentDraft();
-      const fileName = this.exporter.buildFileName(saved.invoiceNo, saved.customerName, 'png');
+      const result = this.store.saveCurrentDraft();
+      if (!result.ok) {
+        this.showToast('warning', result.error, 6000);
+        return;
+      }
+      const fileName = this.exporter.buildFileName(
+        result.invoice.invoiceNo,
+        result.invoice.customerName,
+        'png',
+      );
       await this.exporter.downloadPng(sheetEl, fileName);
       this.showToast('success', `Downloaded image ${fileName}.`);
     });
@@ -235,11 +259,15 @@ export class BillingEditorComponent implements AfterViewInit, OnDestroy {
       return;
     }
 
-    const saved = this.store.saveCurrentDraft();
-    this.exporter.openWhatsAppChat(saved.customerMobile);
+    const result = this.store.saveCurrentDraft();
+    if (!result.ok) {
+      this.showToast('warning', result.error, 6000);
+      return;
+    }
+    this.exporter.openWhatsAppChat(result.invoice.customerMobile);
     this.showToast(
       'success',
-      `Opened WhatsApp chat for ${saved.customerMobile}. Use the PDF button if you want to save and attach it.`,
+      `Opened WhatsApp chat for ${result.invoice.customerMobile}. Use the PDF button if you want to save and attach it.`,
       5500,
     );
   }

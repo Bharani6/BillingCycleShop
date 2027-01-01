@@ -7,7 +7,7 @@ import {
   generateId,
 } from '../data/billing-defaults';
 import { Invoice, InvoiceItem, ShopSettings } from '../models/billing.model';
-import { getFinancialYear } from '../../shared/utils/indian-format';
+import { getFinancialYear, getTodayIso } from '../../shared/utils/indian-format';
 import {
   calculateDiscountFromNetPayable,
   calculateInvoiceTotals,
@@ -25,6 +25,10 @@ interface BackupPayload {
   settings: ShopSettings;
   invoices: Invoice[];
 }
+
+export type SaveInvoiceResult =
+  | { ok: true; invoice: Invoice }
+  | { ok: false; error: string };
 
 @Injectable({ providedIn: 'root' })
 export class BillingStoreService {
@@ -136,10 +140,53 @@ export class BillingStoreService {
     });
   }
 
+  private extractTrailingSeq(invoiceNo: string): number {
+    const match = String(invoiceNo || '').trim().match(/(\d+)\s*$/);
+    const num = match ? Number(match[1]) : NaN;
+    return Number.isFinite(num) && num > 0 ? num : 0;
+  }
+
+  private normalizeInvoiceNo(invoiceNo: string): string {
+    return String(invoiceNo || '').trim().toUpperCase();
+  }
+
+  private getHighestSavedSeq(): number {
+    let max = 0;
+    for (const inv of this._invoices()) {
+      const seq = this.extractTrailingSeq(inv.invoiceNo);
+      if (seq > max) max = seq;
+    }
+    return max;
+  }
+
+  private sortAndDedupeInvoices(list: Invoice[]): Invoice[] {
+    const byNo = new Map<string, Invoice>();
+    for (const inv of list) {
+      const key = this.normalizeInvoiceNo(inv.invoiceNo);
+      if (!key) continue;
+      const existing = byNo.get(key);
+      if (!existing || (inv.updatedAt || '') >= (existing.updatedAt || '')) {
+        byNo.set(key, { ...inv, invoiceNo: key });
+      }
+    }
+    return Array.from(byNo.values()).sort((a, b) => {
+      const seqDiff = this.extractTrailingSeq(b.invoiceNo) - this.extractTrailingSeq(a.invoiceNo);
+      if (seqDiff !== 0) return seqDiff;
+      return b.invoiceNo.localeCompare(a.invoiceNo);
+    });
+  }
+
+  private computeNextAvailableSeq(): number {
+    const settingsSeq = Math.max(1, Number(this._settings().nextInvoiceSeq) || 1);
+    const highestSaved = this.getHighestSavedSeq();
+    return Math.max(settingsSeq, highestSaved + 1);
+  }
+
   startNewInvoice(): void {
-    const settings = this._settings();
-    const invoiceNo = this.formatInvoiceNo(settings.nextInvoiceSeq);
-    const fresh = createNewInvoiceDraft(settings, invoiceNo);
+    // Never increment sequence here — only advance when an invoice is actually saved/finished.
+    const nextSeq = this.computeNextAvailableSeq();
+    const invoiceNo = this.formatInvoiceNo(nextSeq);
+    const fresh = createNewInvoiceDraft(this._settings(), invoiceNo);
     this._draft.set(fresh);
     this.saveDraft(fresh);
   }
@@ -150,8 +197,25 @@ export class BillingStoreService {
     this.saveDraft(sample);
   }
 
-  saveCurrentDraft(): Invoice {
+  saveCurrentDraft(): SaveInvoiceResult {
     const current = this._draft();
+    const normalizedNo = this.normalizeInvoiceNo(current.invoiceNo);
+    if (!normalizedNo) {
+      return { ok: false, error: 'Invoice No cannot be empty.' };
+    }
+
+    // Hard block: never allow two different invoices to share the same Invoice No.
+    const duplicate = this._invoices().find(
+      (inv) =>
+        inv.id !== current.id && this.normalizeInvoiceNo(inv.invoiceNo) === normalizedNo,
+    );
+    if (duplicate) {
+      return {
+        ok: false,
+        error: `Invoice No ${normalizedNo} already exists. Duplicate invoice numbers are not allowed.`,
+      };
+    }
+
     const now = new Date().toISOString();
     const cleanedItems = current.items.map((item) => ({
       ...item,
@@ -165,30 +229,32 @@ export class BillingStoreService {
     const existingIdx = this._invoices().findIndex((inv) => inv.id === current.id);
     const savedInvoice: Invoice = {
       ...current,
+      invoiceNo: normalizedNo,
       items: cleanedItems,
       createdAt: existingIdx >= 0 ? this._invoices()[existingIdx].createdAt : now,
       updatedAt: now,
     };
 
-    if (existingIdx >= 0) {
-      this._invoices.update((list) =>
-        list.map((inv) => (inv.id === savedInvoice.id ? savedInvoice : inv)),
-      );
-    } else {
-      this._invoices.update((list) => [savedInvoice, ...list]);
-      // Advance sequence number if the saved invoice matches the current nextInvoiceSeq
-      const s = this._settings();
-      const seqMatch = savedInvoice.invoiceNo.match(/\/(\d+)$/);
-      const usedSeq = seqMatch ? Number(seqMatch[1]) : NaN;
-      if (!Number.isNaN(usedSeq) && usedSeq >= s.nextInvoiceSeq) {
-        this.updateSettings({ nextInvoiceSeq: usedSeq + 1 });
-      }
+    const nextList =
+      existingIdx >= 0
+        ? this._invoices().map((inv) => (inv.id === savedInvoice.id ? savedInvoice : inv))
+        : [savedInvoice, ...this._invoices()];
+
+    const ordered = this.sortAndDedupeInvoices(nextList);
+    this._invoices.set(ordered);
+
+    // Advance nextInvoiceSeq ONLY after a bill is saved/finished.
+    const s = this._settings();
+    const usedSeq = this.extractTrailingSeq(savedInvoice.invoiceNo);
+    const nextSeq = Math.max(s.nextInvoiceSeq, usedSeq + 1, this.getHighestSavedSeq() + 1);
+    if (nextSeq > s.nextInvoiceSeq) {
+      this.updateSettings({ nextInvoiceSeq: nextSeq });
     }
 
     this._draft.set(savedInvoice);
     this.persistInvoices();
     this.saveDraft(savedInvoice);
-    return savedInvoice;
+    return { ok: true, invoice: savedInvoice };
   }
 
   editSavedInvoice(invoiceId: string): boolean {
@@ -205,10 +271,11 @@ export class BillingStoreService {
     if (!found) return null;
     const now = new Date().toISOString();
     const settings = this._settings();
+    const nextSeq = this.computeNextAvailableSeq();
     const copy: Invoice = {
       ...this.cloneInvoice(found),
       id: generateId('inv'),
-      invoiceNo: this.formatInvoiceNo(settings.nextInvoiceSeq),
+      invoiceNo: this.formatInvoiceNo(nextSeq),
       date: createNewInvoiceDraft(settings, '').date,
       items: found.items.map((item) => ({ ...item, id: generateId('item') })),
       createdAt: now,
@@ -264,9 +331,14 @@ export class BillingStoreService {
         this._settings.set(mergedSettings);
         this.persistSettings(mergedSettings);
       }
-      this._invoices.set(parsed.invoices);
+      const cleaned = this.sortAndDedupeInvoices(parsed.invoices);
+      this._invoices.set(cleaned);
       this.persistInvoices();
-      return { ok: true, count: parsed.invoices.length };
+      const nextSeq = Math.max(this._settings().nextInvoiceSeq, this.getHighestSavedSeq() + 1);
+      if (nextSeq > this._settings().nextInvoiceSeq) {
+        this.updateSettings({ nextInvoiceSeq: nextSeq });
+      }
+      return { ok: true, count: cleaned.length };
     } catch {
       return { ok: false, count: 0, error: 'Could not read JSON file.' };
     }
@@ -325,7 +397,12 @@ export class BillingStoreService {
         return seeded;
       }
       const parsed = JSON.parse(raw) as Invoice[];
-      return Array.isArray(parsed) ? parsed : [];
+      if (!Array.isArray(parsed)) return [];
+      const ordered = this.sortAndDedupeInvoices(parsed);
+      if (ordered.length !== parsed.length) {
+        localStorage.setItem(STORAGE_KEYS.invoices, JSON.stringify(ordered));
+      }
+      return ordered;
     } catch {
       return [];
     }
@@ -337,6 +414,38 @@ export class BillingStoreService {
       if (raw) {
         const parsed = JSON.parse(raw) as Invoice;
         if (parsed && Array.isArray(parsed.items) && parsed.items.length > 0) {
+          const savedList = this._invoices();
+          const normalizedDraftNo = this.normalizeInvoiceNo(parsed.invoiceNo);
+          const isSavedById = savedList.some((inv) => inv.id === parsed.id);
+          const collidesWithOther =
+            !isSavedById &&
+            savedList.some((inv) => this.normalizeInvoiceNo(inv.invoiceNo) === normalizedDraftNo);
+
+          if (collidesWithOther) {
+            const freshNo = this.formatInvoiceNo(this.computeNextAvailableSeq());
+            const corrected = {
+              ...parsed,
+              invoiceNo: freshNo,
+              date: getTodayIso(),
+              updatedAt: new Date().toISOString(),
+            };
+            this.saveDraft(corrected);
+            return corrected;
+          }
+
+          const isBlankDraft =
+            !parsed.customerName.trim() &&
+            !parsed.customerMobile.trim() &&
+            !parsed.customerAddress.trim() &&
+            parsed.items.every(
+              (item) => !item.description.trim() && !(Number(item.rate) > 0) && !(Number(item.discount) > 0),
+            );
+          const today = getTodayIso();
+          if (isBlankDraft && parsed.date !== today) {
+            const refreshed = { ...parsed, date: today, updatedAt: new Date().toISOString() };
+            this.saveDraft(refreshed);
+            return refreshed;
+          }
           return parsed;
         }
       }

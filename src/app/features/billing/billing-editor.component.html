@@ -71,7 +71,7 @@
         <div class="field-grid">
           <label class="field span-2">
             <span class="field-label">Customer Name <span class="req">*</span></span>
-            <input type="text" class="input" placeholder="e.g. Rajesh Kumar" [ngModel]="draft().customerName"
+            <input type="text" class="input" placeholder="e.g. Kumar" [ngModel]="draft().customerName"
               (ngModelChange)="updateField('customerName', $event)" />
           </label>
 
@@ -105,9 +105,9 @@
 
         <div class="field-grid">
           <label class="field">
-            <span class="field-label">Invoice No</span>
-            <input type="text" class="input mono-input" [ngModel]="draft().invoiceNo"
-              (ngModelChange)="updateField('invoiceNo', $event)" />
+            <span class="field-label">Invoice No (Auto)</span>
+            <input type="text" class="input mono-input" [value]="draft().invoiceNo" readonly
+              title="Auto-generated sequentially and cannot be duplicated" />
           </label>
 
           <label class="field">
