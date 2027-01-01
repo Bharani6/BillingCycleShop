@@ -29,8 +29,8 @@ export const DEFAULT_SHOP_SETTINGS: ShopSettings = {
   nextInvoiceSeq: 1043,
   terms: [
     'Goods once sold cannot be returned or exchanged.',
-    'Manufacturer warranty terms apply.',
-    'Subject to Dharmapuri Jurisdiction.',
+    'Warranty on frame/components is strictly as per the manufacturer’s policy; original bill is mandatory for claims',
+    'Please inspect the bicycle and accessories at the time of delivery; no claims for scratches or transit damage will be entertained later.',
   ],
   certificationText: 'Certified that particulars given above are true and correct.',
   footerLine: 'Thank You For Riding With Us! | "It\'s Time To Ride..."',
