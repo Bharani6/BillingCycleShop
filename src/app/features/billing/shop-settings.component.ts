@@ -1,12 +1,15 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { BillingStoreService } from '../../core/services/billing-store.service';
 import { PaymentModeOption, ShopSettings } from '../../core/models/billing.model';
+
+const SETTINGS_PIN = '654654';
 
 @Component({
   selector: 'app-shop-settings',
   standalone: true,
-  imports: [FormsModule],
+  imports: [FormsModule, RouterLink],
   templateUrl: './shop-settings.component.html',
   styleUrl: './shop-settings.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -22,9 +25,28 @@ export class ShopSettingsComponent {
     'Bank Transfer',
   ];
 
+  readonly isUnlocked = signal(false);
+  readonly pinInput = signal('');
+  readonly pinError = signal('');
   readonly savedNotice = signal(false);
   form: ShopSettings = this.cloneSettings();
   termsText = this.form.terms.join('\n');
+
+  unlock(): void {
+    if (this.pinInput().trim() === SETTINGS_PIN) {
+      this.isUnlocked.set(true);
+      this.pinError.set('');
+      this.pinInput.set('');
+    } else {
+      this.pinError.set('Incorrect password number. Please try again.');
+    }
+  }
+
+  lock(): void {
+    this.isUnlocked.set(false);
+    this.pinInput.set('');
+    this.pinError.set('');
+  }
 
   save(): void {
     const terms = this.termsText

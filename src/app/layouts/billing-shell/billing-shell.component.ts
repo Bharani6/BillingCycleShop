@@ -53,10 +53,6 @@ import { BillingStoreService } from '../../core/services/billing-store.service';
               <span>Invoices</span>
               <span class="tab-badge">{{ store.invoices().length }}</span>
             </a>
-            <a routerLink="/settings" routerLinkActive="active" class="nav-tab">
-              <span class="material-icons" aria-hidden="true">settings</span>
-              <span>Settings</span>
-            </a>
           </nav>
 
           <div class="owner-wa-chip" title="Owner WhatsApp sender number">

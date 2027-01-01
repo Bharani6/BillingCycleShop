@@ -1,32 +1,74 @@
 <div class="settings-page">
-  <div class="page-head">
-    <div>
-      <h1 class="page-title">Shop &amp; Invoice Settings</h1>
-      <p class="page-sub">
-        All values printed on your invoice header, bank box, GST defaults, and WhatsApp sender details.
-      </p>
+  @if (!isUnlocked()) {
+    <div class="pin-gate">
+      <form class="pin-card" (ngSubmit)="unlock()" novalidate>
+        <div class="pin-icon" aria-hidden="true">
+          <span class="material-icons">lock</span>
+        </div>
+        <h1 class="pin-title">Owner Password Required</h1>
+        <p class="pin-sub">Enter the password number to view or change shop details.</p>
+
+        <input
+          type="password"
+          inputmode="numeric"
+          autocomplete="off"
+          class="pin-input"
+          placeholder="Enter password number"
+          [ngModel]="pinInput()"
+          (ngModelChange)="pinInput.set($event); pinError.set('')"
+          name="settingsPin"
+          autofocus
+        />
+
+        @if (pinError()) {
+          <p class="pin-error" role="alert">{{ pinError() }}</p>
+        }
+
+        <div class="pin-actions">
+          <a routerLink="/" class="btn-outline">
+            <span class="material-icons">arrow_back</span>
+            Back
+          </a>
+          <button type="submit" class="btn-primary">
+            <span class="material-icons">lock_open</span>
+            Unlock Settings
+          </button>
+        </div>
+      </form>
+    </div>
+  } @else {
+    <div class="page-head">
+      <div>
+        <h1 class="page-title">Shop &amp; Invoice Settings</h1>
+        <p class="page-sub">
+          All values printed on your invoice header, bank box, GST defaults, and WhatsApp sender details.
+        </p>
+      </div>
+
+      <div class="head-actions">
+        <button type="button" class="btn-outline" (click)="lock()">
+          <span class="material-icons">lock</span>
+          Lock
+        </button>
+        <button type="button" class="btn-outline" (click)="resetDefaults()">
+          <span class="material-icons">restart_alt</span>
+          Reset Defaults
+        </button>
+        <button type="button" class="btn-primary" (click)="save()">
+          <span class="material-icons">save</span>
+          Save Settings
+        </button>
+      </div>
     </div>
 
-    <div class="head-actions">
-      <button type="button" class="btn-outline" (click)="resetDefaults()">
-        <span class="material-icons">restart_alt</span>
-        Reset Defaults
-      </button>
-      <button type="button" class="btn-primary" (click)="save()">
-        <span class="material-icons">save</span>
-        Save Settings
-      </button>
-    </div>
-  </div>
+    @if (savedNotice()) {
+      <div class="saved-banner" role="status">
+        <span class="material-icons">check_circle</span>
+        Shop settings saved. All new &amp; live invoices now use these details.
+      </div>
+    }
 
-  @if (savedNotice()) {
-    <div class="saved-banner" role="status">
-      <span class="material-icons">check_circle</span>
-      Shop settings saved. All new &amp; live invoices now use these details.
-    </div>
-  }
-
-  <div class="settings-grid">
+    <div class="settings-grid">
     <!-- Shop Identity -->
     <section class="settings-card">
       <h2 class="card-heading">Shop Identity</h2>
@@ -175,4 +217,5 @@
       </div>
     </section>
   </div>
+  }
 </div>

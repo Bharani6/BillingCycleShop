@@ -164,3 +164,94 @@
     grid-column: span 1;
   }
 }
+
+.pin-gate {
+  min-height: calc(100vh - 140px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+
+.pin-card {
+  width: 100%;
+  max-width: 390px;
+  background: #ffffff;
+  border: 1px solid #d7e0ea;
+  border-radius: 16px;
+  padding: 2rem 1.65rem;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.09);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.75rem;
+}
+
+.pin-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: #e6eef6;
+  color: #163e64;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  .material-icons {
+    font-size: 28px;
+  }
+}
+
+.pin-title {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.pin-sub {
+  font-size: 0.85rem;
+  color: #475569;
+  line-height: 1.45;
+  margin-bottom: 0.25rem;
+}
+
+.pin-input {
+  width: 100%;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 10px;
+  padding: 0.75rem 0.95rem;
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-align: center;
+  color: #0f172a;
+  background: #f8fafc;
+
+  &:focus {
+    outline: none;
+    background: #ffffff;
+    border-color: #163e64;
+    box-shadow: 0 0 0 3px rgba(22, 62, 100, 0.14);
+  }
+}
+
+.pin-error {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #b91c1c;
+}
+
+.pin-actions {
+  width: 100%;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.6rem;
+  margin-top: 0.35rem;
+
+  .btn-primary,
+  .btn-outline {
+    justify-content: center;
+    padding: 0.65rem 1rem;
+  }
+}
