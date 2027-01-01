@@ -8,7 +8,10 @@ import {
 } from '../data/billing-defaults';
 import { Invoice, InvoiceItem, ShopSettings } from '../models/billing.model';
 import { getFinancialYear } from '../../shared/utils/indian-format';
-import { calculateInvoiceTotals } from '../../shared/utils/invoice-calc';
+import {
+  calculateDiscountFromNetPayable,
+  calculateInvoiceTotals,
+} from '../../shared/utils/invoice-calc';
 
 const STORAGE_KEYS = {
   settings: 'scm_billing_settings_v1',
@@ -71,9 +74,24 @@ export class BillingStoreService {
 
   updateDraftItem(itemId: string, patch: Partial<InvoiceItem>): void {
     this._draft.update((current) => {
-      const items = current.items.map((item) =>
-        item.id === itemId ? { ...item, ...patch } : item,
-      );
+      const items = current.items.map((item) => {
+        if (item.id !== itemId) return item;
+        const updated: InvoiceItem = { ...item, ...patch };
+        if (
+          updated.targetNetAmount !== undefined &&
+          updated.targetNetAmount !== null &&
+          Number.isFinite(Number(updated.targetNetAmount))
+        ) {
+          const gross = (Number(updated.qty) || 0) * (Number(updated.rate) || 0);
+          updated.discount = calculateDiscountFromNetPayable(
+            gross,
+            Number(updated.targetNetAmount),
+            Number(updated.cgstRate) || 0,
+            Number(updated.sgstRate) || 0,
+          );
+        }
+        return updated;
+      });
       const next = { ...current, items, updatedAt: new Date().toISOString() };
       this.saveDraft(next);
       return next;

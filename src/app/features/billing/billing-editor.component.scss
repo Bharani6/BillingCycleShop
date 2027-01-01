@@ -386,6 +386,14 @@
     color: #0f172a;
   }
 
+  .auto-disc {
+    color: #047857;
+
+    strong {
+      color: #047857;
+    }
+  }
+
   .final-price {
     margin-left: auto;
     color: #163e64;
@@ -395,6 +403,12 @@
       font-size: 0.8rem;
     }
   }
+}
+
+.net-input {
+  border-color: #93c5fd;
+  background: #eff6ff;
+  color: #163e64;
 }
 
 .btn-add-full {

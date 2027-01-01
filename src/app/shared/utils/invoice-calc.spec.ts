@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createSampleInvoice } from '../../core/data/billing-defaults';
-import { calculateInvoiceTotals } from './invoice-calc';
+import { calculateDiscountFromNetPayable, calculateInvoiceTotals } from './invoice-calc';
 import {
   formatDisplayDate,
   formatINR,
@@ -81,5 +81,39 @@ describe('Sathya Cycle Mart invoice calculations', () => {
     expect(sanitizeWhatsAppPhone('98765 43210')).toBe('919876543210');
     expect(sanitizeWhatsAppPhone('+91 94980 34960')).toBe('919498034960');
     expect(sanitizeWhatsAppPhone('09876543210')).toBe('919876543210');
+  });
+
+  it('auto-calculates discount accurately from MRP and Net Payable amount', () => {
+    // Sample item 1: MRP 14,500, 12% GST, Net Payable 14,616 -> Discount 1,450
+    expect(calculateDiscountFromNetPayable(14500, 14616, 6, 6)).toBe(1450);
+
+    // Agreed Net Payable 13,000 on MRP 14,500 with 6% CGST + 6% SGST
+    const discount = calculateDiscountFromNetPayable(14500, 13000, 6, 6);
+    expect(discount).toBe(2892.86);
+
+    const { lines, totals } = calculateInvoiceTotals([
+      {
+        id: 'auto-1',
+        description: 'MTB Bicycle',
+        hsnCode: '87120010',
+        qty: 1,
+        unit: 'Pcs',
+        rate: 14500,
+        discount: 0,
+        targetNetAmount: 13000,
+        cgstRate: 6,
+        sgstRate: 6,
+      },
+    ]);
+
+    expect(lines[0].discount).toBe(2892.86);
+    expect(lines[0].taxableValue).toBe(11607.14);
+    expect(lines[0].cgstAmount).toBe(696.43);
+    expect(lines[0].sgstAmount).toBe(696.43);
+    expect(lines[0].totalAmount).toBe(13000);
+    expect(totals.netPayableAmount).toBe(13000);
+
+    // Clamps discount to 0 when Net Payable exceeds MRP + GST
+    expect(calculateDiscountFromNetPayable(1000, 1500, 6, 6)).toBe(0);
   });
 });

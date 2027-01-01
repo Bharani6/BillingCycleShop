@@ -124,6 +124,31 @@ export class BillingEditorComponent implements AfterViewInit, OnDestroy {
     });
   }
 
+  getNetPayableInputValue(item: InvoiceItem): number | '' {
+    if (item.targetNetAmount !== undefined && Number.isFinite(item.targetNetAmount)) {
+      return item.targetNetAmount;
+    }
+    if (item.discount > 0) {
+      const calc = this.getCalculatedLine(item.id);
+      if (calc && calc.totalAmount > 0) return calc.totalAmount;
+    }
+    return '';
+  }
+
+  updateItemNetPayable(itemId: string, raw: string | number | null): void {
+    if (raw === '' || raw === null || raw === undefined) {
+      this.store.updateDraftItem(itemId, {
+        targetNetAmount: undefined,
+        discount: 0,
+      });
+      return;
+    }
+    const parsed = Number(raw);
+    this.store.updateDraftItem(itemId, {
+      targetNetAmount: Number.isFinite(parsed) && parsed >= 0 ? parsed : 0,
+    });
+  }
+
   toggleItemTaxDetails(itemId: string): void {
     this.expandedTaxItems.update((prev) => {
       const next = new Set(prev);

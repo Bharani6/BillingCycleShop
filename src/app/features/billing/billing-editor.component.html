@@ -268,28 +268,28 @@
                 </label>
 
                 <label class="field">
-                  <span class="field-label">Rate / MRP (&#8377;)</span>
+                  <span class="field-label">MRP / Rate (&#8377;)</span>
                   <input
                     type="number"
                     min="0"
                     step="any"
                     class="input num-input"
                     placeholder="0"
-                    [ngModel]="item.rate"
+                    [ngModel]="item.rate || ''"
                     (ngModelChange)="updateItemNumber(item.id, 'rate', $event)"
                   />
                 </label>
 
                 <label class="field">
-                  <span class="field-label">Discount (&#8377;)</span>
+                  <span class="field-label">Net Payable (&#8377;)</span>
                   <input
                     type="number"
                     min="0"
                     step="any"
-                    class="input num-input"
+                    class="input num-input net-input"
                     placeholder="0"
-                    [ngModel]="item.discount"
-                    (ngModelChange)="updateItemNumber(item.id, 'discount', $event)"
+                    [ngModel]="getNetPayableInputValue(item)"
+                    (ngModelChange)="updateItemNetPayable(item.id, $event)"
                   />
                 </label>
               </div>
@@ -347,10 +347,10 @@
 
               @if (calc) {
                 <div class="item-calc-strip">
-                  <span>MRP: <strong>&#8377;{{ fmt(calc.grossAmount) }}</strong></span>
+                  <span class="auto-disc">Auto Discount: <strong>&#8377;{{ fmt(calc.discount) }}</strong></span>
                   <span>Taxable: <strong>&#8377;{{ fmt(calc.taxableValue) }}</strong></span>
                   <span>GST ({{ calc.cgstRate + calc.sgstRate }}%): <strong>&#8377;{{ fmt(calc.cgstAmount + calc.sgstAmount) }}</strong></span>
-                  <span class="final-price">Final: <strong>&#8377;{{ fmt(calc.totalAmount) }}</strong></span>
+                  <span class="final-price">Net: <strong>&#8377;{{ fmt(calc.totalAmount) }}</strong></span>
                 </div>
               }
             </div>

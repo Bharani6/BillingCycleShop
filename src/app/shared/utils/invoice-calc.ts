@@ -6,6 +6,20 @@ import {
 } from '../../core/models/billing.model';
 import { numberToIndianWords, round2 } from './indian-format';
 
+export function calculateDiscountFromNetPayable(
+  grossAmount: number,
+  netPayable: number,
+  cgstRate: number,
+  sgstRate: number,
+): number {
+  const safeGross = Math.max(0, Number(grossAmount) || 0);
+  const safeNet = Math.max(0, Number(netPayable) || 0);
+  const totalGstRate = Math.max(0, Number(cgstRate) || 0) + Math.max(0, Number(sgstRate) || 0);
+  const multiplier = 1 + totalGstRate / 100;
+  const requiredTaxable = safeNet / multiplier;
+  return round2(Math.max(0, safeGross - requiredTaxable));
+}
+
 export function calculateInvoiceTotals(items: InvoiceItem[]): {
   lines: CalculatedLineItem[];
   totals: InvoiceTotals;
@@ -13,11 +27,17 @@ export function calculateInvoiceTotals(items: InvoiceItem[]): {
   const lines: CalculatedLineItem[] = items.map((item) => {
     const qty = Math.max(0, Number(item.qty) || 0);
     const rate = Math.max(0, Number(item.rate) || 0);
-    const discount = Math.max(0, Number(item.discount) || 0);
     const cgstRate = Math.max(0, Number(item.cgstRate) || 0);
     const sgstRate = Math.max(0, Number(item.sgstRate) || 0);
 
     const grossAmount = round2(qty * rate);
+    const hasTargetNet =
+      item.targetNetAmount !== undefined &&
+      item.targetNetAmount !== null &&
+      Number.isFinite(Number(item.targetNetAmount));
+    const discount = hasTargetNet
+      ? calculateDiscountFromNetPayable(grossAmount, Number(item.targetNetAmount), cgstRate, sgstRate)
+      : Math.max(0, Number(item.discount) || 0);
     const taxableValue = round2(Math.max(0, grossAmount - discount));
     const cgstAmount = round2((taxableValue * cgstRate) / 100);
     const sgstAmount = round2((taxableValue * sgstRate) / 100);

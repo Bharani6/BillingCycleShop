@@ -39,6 +39,8 @@ export interface InvoiceItem {
   unit: string;
   rate: number;
   discount: number;
+  /** When set, discount is auto-calculated so (Gross - Discount) + GST = targetNetAmount. */
+  targetNetAmount?: number;
   cgstRate: number;
   sgstRate: number;
 }
