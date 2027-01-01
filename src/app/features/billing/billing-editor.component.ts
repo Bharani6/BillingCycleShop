@@ -281,11 +281,15 @@ export class BillingEditorComponent implements AfterViewInit, OnDestroy {
       return;
     }
     this.showValidation.set(false);
-    this.exporter.openWhatsAppChat(result.invoice.customerMobile);
+    const message = this.exporter.buildWhatsAppThankYouMessage(
+      result.invoice.customerName,
+      this.settings().shopName,
+    );
+    this.exporter.openWhatsAppChat(result.invoice.customerMobile, message);
     this.showToast(
       'success',
-      `Opened WhatsApp chat for ${result.invoice.customerMobile}. Use the PDF button if you want to save and attach it.`,
-      5500,
+      `Opened WhatsApp chat for ${result.invoice.customerMobile} with the thank-you & review message. Use the PDF button if you want to save and attach the invoice.`,
+      6000,
     );
   }
 

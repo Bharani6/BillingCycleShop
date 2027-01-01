@@ -1,6 +1,9 @@
 import { Injectable } from '@angular/core';
 import { sanitizeWhatsAppPhone } from '../../shared/utils/indian-format';
 
+const GOOGLE_REVIEW_URL =
+  'https://www.google.com/maps/place/SATHYA+CYCLE+MART/@12.1337283,78.1706028,15z/data=!4m8!3m7!1s0x3bac1794a30dc281:0xc6fd48a9b3604399!8m2!3d12.1360097!4d78.1630712!9m1!1b1!16s%2Fg%2F11vx5w0xwr?entry=ttu&g_ep=EgoyMDI2MTIxNi4wIKXMDSoASAFQAw%3D%3D';
+
 @Injectable({ providedIn: 'root' })
 export class InvoiceExportService {
   buildFileName(invoiceNo: string, customerName: string, ext: 'pdf' | 'png'): string {
@@ -13,9 +16,27 @@ export class InvoiceExportService {
     return safeName ? `${safeInv}_${safeName}.${ext}` : `${safeInv}.${ext}`;
   }
 
-  buildWhatsAppUrl(customerPhone: string): string {
+  buildWhatsAppThankYouMessage(customerName: string, shopName: string): string {
+    const name = (customerName || '').trim() || 'Customer';
+    const shop = (shopName || '').trim() || 'SATHYA CYCLE MART';
+    return [
+      `Hi ${name}!`,
+      `Thank you for buying your new bicycle from ${shop}. Your invoice is attached below.`,
+      '',
+      `If you had a great experience, we'd really appreciate a quick Google review:`,
+      GOOGLE_REVIEW_URL,
+      '',
+      `Reach out anytime for servicing, fittings, or support—happy riding!`,
+      '',
+      `— Team ${shop}`,
+    ].join('\n');
+  }
+
+  buildWhatsAppUrl(customerPhone: string, message?: string): string {
     const cleanPhone = sanitizeWhatsAppPhone(customerPhone);
-    return cleanPhone ? `https://wa.me/${cleanPhone}` : `https://wa.me/`;
+    const base = cleanPhone ? `https://wa.me/${cleanPhone}` : `https://wa.me/`;
+    if (!message) return base;
+    return `${base}?text=${encodeURIComponent(message)}`;
   }
 
   buildWhatsAppDesktopUrl(customerPhone: string): string {
@@ -157,8 +178,8 @@ export class InvoiceExportService {
     return true;
   }
 
-  openWhatsAppChat(customerPhone: string): string {
-    const url = this.buildWhatsAppUrl(customerPhone);
+  openWhatsAppChat(customerPhone: string, message?: string): string {
+    const url = this.buildWhatsAppUrl(customerPhone, message);
     window.open(url, '_blank', 'noopener,noreferrer');
     return url;
   }
