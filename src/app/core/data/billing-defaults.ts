@@ -28,9 +28,9 @@ export const DEFAULT_SHOP_SETTINGS: ShopSettings = {
   invoicePrefix: 'SCM',
   nextInvoiceSeq: 1043,
   terms: [
-    'Goods once sold cannot be returned or exchanged.',
-    'Warranty on frame/components is strictly as per the manufacturer’s policy; original bill is mandatory for claims',
-    'Please inspect the bicycle and accessories at the time of delivery; no claims for scratches or transit damage will be entertained later.',
+    'Goods once sold cannot be returned or exchanged unless found to have a genuine manufacturing defect.',
+    'Warranty on the frame and components is strictly as per the manufacturer’s  policy and excludes normal wear-and-tear parts (tyres, tubes, brake pads, and cables). The original bill is mandatory for claims.',
+    'Please inspect the bicycle and accessories at the time of delivery. No claims for scratches or transit damage will be entertained after leaving the store.',
   ],
   certificationText: 'Certified that particulars given above are true and correct.',
   footerLine: 'Thank You For Riding With Us! | "It\'s Time To Ride..."',
