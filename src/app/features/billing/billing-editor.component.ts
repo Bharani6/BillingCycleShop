@@ -54,6 +54,7 @@ export class BillingEditorComponent implements AfterViewInit, OnDestroy {
   readonly isBusy = signal<boolean>(false);
   readonly busyLabel = signal<string>('');
   readonly toast = signal<ToastBanner | null>(null);
+  readonly showValidation = signal<boolean>(false);
   readonly previewScale = signal<number>(0.78);
 
   readonly draft = this.store.draft;
@@ -64,6 +65,10 @@ export class BillingEditorComponent implements AfterViewInit, OnDestroy {
     sanitizeWhatsAppPhone(this.draft().customerMobile),
   );
   readonly isCustomerPhoneValid = computed(() => this.customerPhoneDigits().length >= 10);
+  readonly isAddressValid = computed(() => (this.draft().customerAddress || '').trim().length > 0);
+  readonly isSellerNameValid = computed(
+    () => (this.draft().sellerName || this.settings().defaultSellerName || '').trim().length > 0,
+  );
 
   readonly scaledSheetHeight = computed(() => Math.round(1123 * this.previewScale()));
   readonly scaledSheetWidth = computed(() => Math.round(794 * this.previewScale()));
@@ -189,29 +194,35 @@ export class BillingEditorComponent implements AfterViewInit, OnDestroy {
   onSaveInvoice(): void {
     const result = this.store.saveCurrentDraft();
     if (!result.ok) {
+      this.showValidation.set(true);
       this.showToast('warning', result.error, 6000);
       return;
     }
+    this.showValidation.set(false);
     this.showToast('success', `Saved invoice ${result.invoice.invoiceNo} in invoice history.`);
   }
 
   onNewBill(): void {
     this.store.startNewInvoice();
+    this.showValidation.set(false);
     this.expandedTaxItems.set(new Set());
     this.showToast('info', `Ready for invoice ${this.draft().invoiceNo}.`);
   }
 
   onLoadSample(): void {
     this.store.loadSampleIntoDraft();
+    this.showValidation.set(false);
     this.showToast('info', 'Loaded sample Rajesh Kumar bill (SCM/2025-26/1042) to preview exact layout.');
   }
 
   onPrint(): void {
     const result = this.store.saveCurrentDraft();
     if (!result.ok) {
+      this.showValidation.set(true);
       this.showToast('warning', result.error, 6000);
       return;
     }
+    this.showValidation.set(false);
     this.exporter.printCurrentInvoice();
   }
 
@@ -221,9 +232,11 @@ export class BillingEditorComponent implements AfterViewInit, OnDestroy {
     await this.runExport('Generating PDF...', async () => {
       const result = this.store.saveCurrentDraft();
       if (!result.ok) {
+        this.showValidation.set(true);
         this.showToast('warning', result.error, 6000);
         return;
       }
+      this.showValidation.set(false);
       const fileName = this.exporter.buildFileName(
         result.invoice.invoiceNo,
         result.invoice.customerName,
@@ -240,9 +253,11 @@ export class BillingEditorComponent implements AfterViewInit, OnDestroy {
     await this.runExport('Generating Image...', async () => {
       const result = this.store.saveCurrentDraft();
       if (!result.ok) {
+        this.showValidation.set(true);
         this.showToast('warning', result.error, 6000);
         return;
       }
+      this.showValidation.set(false);
       const fileName = this.exporter.buildFileName(
         result.invoice.invoiceNo,
         result.invoice.customerName,
@@ -261,9 +276,11 @@ export class BillingEditorComponent implements AfterViewInit, OnDestroy {
 
     const result = this.store.saveCurrentDraft();
     if (!result.ok) {
+      this.showValidation.set(true);
       this.showToast('warning', result.error, 6000);
       return;
     }
+    this.showValidation.set(false);
     this.exporter.openWhatsAppChat(result.invoice.customerMobile);
     this.showToast(
       'success',

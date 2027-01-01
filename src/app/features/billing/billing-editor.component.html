@@ -87,9 +87,14 @@
           </label>
 
           <label class="field span-2">
-            <span class="field-label">Customer Address</span>
-            <input type="text" class="input" placeholder="e.g. 14, Gandhi Nagar, Dharmapuri - 636701"
+            <span class="field-label">Customer Address <span class="req">*</span></span>
+            <input type="text" class="input"
+              [class.input-invalid]="showValidation() && !isAddressValid()"
+              placeholder="e.g. 14, Gandhi Nagar, Dharmapuri - 636701" required
               [ngModel]="draft().customerAddress" (ngModelChange)="updateField('customerAddress', $event)" />
+            @if (showValidation() && !isAddressValid()) {
+            <span class="field-error">Customer Address is required.</span>
+            }
           </label>
         </div>
       </div>
@@ -132,9 +137,14 @@
           </label>
 
           <label class="field span-2">
-            <span class="field-label">Seller Name</span>
-            <input type="text" class="input" placeholder="e.g. Salesperson / Owner name"
+            <span class="field-label">Seller Name <span class="req">*</span></span>
+            <input type="text" class="input"
+              [class.input-invalid]="showValidation() && !isSellerNameValid()"
+              placeholder="e.g. Salesperson / Owner name" required
               [ngModel]="draft().sellerName || ''" (ngModelChange)="updateField('sellerName', $event)" />
+            @if (showValidation() && !isSellerNameValid()) {
+            <span class="field-error">Seller Name is required.</span>
+            }
           </label>
         </div>
       </div>

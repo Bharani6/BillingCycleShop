@@ -204,6 +204,18 @@ export class BillingStoreService {
       return { ok: false, error: 'Invoice No cannot be empty.' };
     }
 
+    const address = (current.customerAddress || '').trim();
+    const sellerName = (current.sellerName || this._settings().defaultSellerName || '').trim();
+    const missing: string[] = [];
+    if (!address) missing.push('Customer Address');
+    if (!sellerName) missing.push('Seller Name');
+    if (missing.length > 0) {
+      return {
+        ok: false,
+        error: `Please fill required field${missing.length > 1 ? 's' : ''}: ${missing.join(' and ')}.`,
+      };
+    }
+
     // Hard block: never allow two different invoices to share the same Invoice No.
     const duplicate = this._invoices().find(
       (inv) =>
@@ -230,6 +242,8 @@ export class BillingStoreService {
     const savedInvoice: Invoice = {
       ...current,
       invoiceNo: normalizedNo,
+      customerAddress: address,
+      sellerName,
       items: cleanedItems,
       createdAt: existingIdx >= 0 ? this._invoices()[existingIdx].createdAt : now,
       updatedAt: now,

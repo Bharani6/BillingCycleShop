@@ -229,6 +229,17 @@
   color: #dc2626;
 }
 
+.input-invalid {
+  border-color: #dc2626 !important;
+  background: #fef2f2 !important;
+}
+
+.field-error {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #b91c1c;
+}
+
 .input {
   width: 100%;
   border: 1px solid #cbd5e1;
